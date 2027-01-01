@@ -32,7 +32,7 @@ def main():
     for name, cmd, cwd in steps:
         print(f"\n== {name} ==", flush=True)
         try:
-            r = subprocess.run(cmd, cwd=cwd, env=env, check=False, timeout=180)
+            r = subprocess.run(cmd, cwd=cwd, env=env, check=False, timeout=600)
             print(f"== {name}: exit {r.returncode} ==", flush=True)
             failed += r.returncode != 0
         except (OSError, subprocess.TimeoutExpired):

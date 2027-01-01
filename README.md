@@ -8,6 +8,10 @@ No cloud account. No model API. No uploading your repository. No automated merge
 
 [中文说明](README.zh-CN.md) · [Receipt format](docs/FORMAT.md) · [CLI guide](CLI.md) · [Product brief](PRODUCT_REQUIREMENTS.md) · [Why this exists](docs/WHY.md)
 
+![HandoffLens in action: task ledger and failed check detail](docs/images/handofflens-review.png)
+
+*Actual Windows Edge screenshot of the built-in fictional demo; no real client data.*
+
 ## Try it in 30 seconds
 
 1. Download or clone this repository; open **`index.html`** locally in a modern browser (Edge or Chrome recommended).

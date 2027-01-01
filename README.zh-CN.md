@@ -6,6 +6,10 @@ HandoffLens 是离线优先的交接验收工具，可以读取从 Notion 等任
 
 [English README](README.md) · [数据格式](docs/FORMAT.md) · [命令行教程](CLI.md) · [产品需求](PRODUCT_REQUIREMENTS.md) · [隐私与安全](SECURITY.md)
 
+![HandoffLens 任务清单与失败检查](docs/images/handofflens-review-zh.png)
+
+*最终版在 Windows Edge 实际运行的虚构示例截图，没有真实客户数据。*
+
 ## 30 秒体验
 
 1. 下载或克隆源码后，在 Edge 或 Chrome 中直接打开 `index.html`。
