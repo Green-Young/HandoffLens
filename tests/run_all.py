@@ -28,6 +28,7 @@ def main():
     if args.browser:
         env["HANDOFFLENS_REQUIRE_BROWSER"]="1"
         steps.append(("Actual browser DOM (existing Playwright + browser)", [sys.executable,"tests/test_browser_independent.py"], ROOT))
+        steps.append(("Independent new project browser adversarial cases", [sys.executable,"tests/test_wizard_security.py"],ROOT))
     else:
         print("Actual browser DOM checks NOT RUN (use --browser when available)", flush=True)
     failed = 0

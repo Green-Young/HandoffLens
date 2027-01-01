@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-beta candidate
+
+- Create a frozen project from a validated form without hand-editing JSON, with explicit replacement and cancel safety.
+- Track local snapshot age separately from receipt append time; 30-minute reminder, no Notion/Git sync claims and no persisted timing metadata.
+- Preserve project dialog header and footer while the body scrolls; independent browser tests cover 500 tasks, malformed input, oversized manifests and no network.
+
 ## 0.2.0-beta candidate
 
 - Append single, batched or fenced agent receipts with a preview. Identical duplicates are idempotent; conflicting reused IDs reject atomically; preserve history and distinct current conflicts.
