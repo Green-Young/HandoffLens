@@ -313,6 +313,16 @@ class Contract(unittest.TestCase):
         man=self.root/"manifest.json";man.write_text(json.dumps(m));target=self.root/"bundle.json"
         p=self.call("bundle","--manifest",man,"--out",target)
         self.assert_reject(p);self.assertFalse(target.exists())
+    def test_45_combine_missing_output_complete_fail_closed(self):
+        _,second,other,_=self.two_receipts()
+        del second["checks"][0]["output_complete"]
+        other.write_text(json.dumps(second))
+        p,combined=self.combine(self.receipt,other)
+        self.assertEqual(p.returncode,0,p.stdout+" "+p.stderr)
+        record=json.loads(combined.read_text())
+        self.assertEqual(record["command_status"],"capture_incomplete")
+        self.assertNotIn("output_complete",record["checks"][1])
+        self.assert_reject(self.call("verify","--repo",self.repo,"--receipt",combined))
 if __name__=="__main__":
     print(f"CLI under test: {CLI}, sha256={hashlib.sha256(CLI.read_bytes()).hexdigest()}",flush=True)
     unittest.main(verbosity=2)
