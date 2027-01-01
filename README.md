@@ -57,3 +57,7 @@ Reproducible synthetic bug reports and real workflow feedback are welcome. Pleas
 
 - [Read-only Git snapshot comparison](docs/CLI_SNAPSHOT.md) checks explicit trusted worktrees for revision alignment and clean status; not a signature, live sync, or an automatic merge.
 - [Acceptance checklist and weak-test example](docs/ACCEPTANCE_CHECKLIST.md) demonstrates why a zero exit code alone does not prove correctness.
+
+## Reference deliveries (non-code handoffs)
+Use **Add reference** on a task to record a specification, research, synthetic contract test, or other non-version-bound handoff. It never alters Git evidence, required checks, or dependency gates. A missing gate means missing current-version evidence, not necessarily unfinished design work. Sources and timestamps are unverified claims. Source URLs are text only; never automatically opened.
+References stay in this tab, survive appending receipts, and clear when opening/replacing a project. The **Separate reference notes JSON** dialog lets you review, explicitly confirm copying, and atomically replace notes with strict validation of project name and existing task IDs. Notes are excluded from ordinary receipt bundles; exported reference text may contain private data. Import is not identity verification. Keep only what you intend to share.

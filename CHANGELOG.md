@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0-beta candidate
+- Record non-version-bound reference deliveries separately from Git evidence. Bilingual labels, strict bounded JSON transfer, explicit review confirmation and no gate side effects. Clears on project replacement, omitted from receipt bundles.
+
+
 ## 0.4.0-beta candidate
 
 - Read-only explicit Git worktree snapshot comparison, no automatic discovery or test execution.

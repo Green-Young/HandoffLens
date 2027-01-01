@@ -31,6 +31,7 @@ def main():
         env["HANDOFFLENS_REQUIRE_BROWSER"]="1"
         steps.append(("Actual browser DOM (existing Playwright + browser)", [sys.executable,"tests/test_browser_independent.py"], ROOT))
         steps.append(("Independent new project browser adversarial cases", [sys.executable,"tests/test_wizard_security.py"],ROOT))
+        steps.append(("Reference delivery browser boundary", [sys.executable,"tests/test_reference_notes.py"], ROOT))
     else:
         print("Actual browser DOM checks NOT RUN (use --browser when available)", flush=True)
     failed = 0
