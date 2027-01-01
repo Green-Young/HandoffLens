@@ -32,13 +32,23 @@ def main():
         expect(loc('.reference-note')).to_contain_text('PASS <img')
         assert loc('.reference-note img, .reference-note a').count()==0
         assert states()==before and page.evaluate('window.pwned===undefined')
-        check('reference to missing task does not unlock status or execute HTML or URL')
+        expect(loc('[data-task-id="HL-06"] .reference-count')).to_have_text('1 unbound reference(s)')
+        expect(loc('[data-task-id="HL-06"] .badge')).to_have_text('Evidence missing')
+        expect(loc('.detail-summary')).to_contain_text('Current-version evidence missing')
+        check('reference to missing task visible in ledger without unlocking status or executing HTML or URL')
         loc('.notes-transfer').click()
         export=json.loads(loc('#notesText').input_value())
         assert export['notes'][0]['task_id']=='HL-06'
         assert 'commit' not in export['notes'][0] and 'exit_code' not in export['notes'][0]
         loc('#copyNotes').click();expect(loc('#notesTransferError')).to_be_visible()
-        check('separate export with explicit confirmation')
+        loc('#confirmNotes').check();expect(loc('#notesTransferError')).to_be_hidden()
+        edited=json.loads(loc('#notesText').input_value());edited['notes'][0]['summary']='Redacted user-reviewed value'
+        loc('#notesText').fill(json.dumps(edited));loc('#confirmNotes').check();loc('#copyNotes').click()
+        expect(loc('#notesTransferError')).to_contain_text('preview was edited')
+        assert json.loads(loc('#notesText').input_value())['notes'][0]['summary']=='Redacted user-reviewed value'
+        assert not loc('#confirmNotes').is_checked()
+        loc('#closeNotesTransfer').click();loc('.notes-transfer').click()
+        check('separate export requires confirmation; edited preview never resets or copies private original')
         for mutate in [
             lambda d:d['notes'][0].update(task_id='unknown'),
             lambda d:d['notes'][0].update(source_url='javascript:alert(1)'),
