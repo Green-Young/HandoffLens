@@ -17,6 +17,8 @@ def main():
     steps = [
         ("CLI development tests", [sys.executable, "-m", "unittest", "-v", "test_handofflens.py"], ROOT),
         ("Independent CLI tests", [sys.executable, "tests/test_cli_independent.py"], ROOT),
+        ("Git snapshot comparison", [sys.executable, "tests/test_snapshot_cli.py"], ROOT),
+        ("Actual test quality demo", [sys.executable, "tests/test_quality_demo.py"], ROOT),
     ]
     if shutil.which("node"):
         steps += [("Browser core (Node, non-DOM)", ["node","tests/test_ui_core_independent.cjs"], ROOT),

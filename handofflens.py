@@ -16,7 +16,7 @@ import threading
 import time
 import uuid
 
-VERSION = "0.1.0"
+VERSION = "0.4.0"
 MAX_JSON = 2 * 1024 * 1024
 MAX_TASKS = 500
 MAX_RECEIPTS = 2000

@@ -51,3 +51,9 @@ With Python 3.10+ and Node.js installed, run `python tests/run_all.py` from the 
 ## Contributing
 
 Reproducible synthetic bug reports and real workflow feedback are welcome. Please do not attach private repositories, credentials, customer material, or raw agent logs. See the issue templates. If HandoffLens saves you time, a Star is appreciated.
+
+
+## Version alignment and test quality
+
+- [Read-only Git snapshot comparison](docs/CLI_SNAPSHOT.md) checks explicit trusted worktrees for revision alignment and clean status; not a signature, live sync, or an automatic merge.
+- [Acceptance checklist and weak-test example](docs/ACCEPTANCE_CHECKLIST.md) demonstrates why a zero exit code alone does not prove correctness.

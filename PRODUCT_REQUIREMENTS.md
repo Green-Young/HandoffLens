@@ -39,3 +39,9 @@ Solo maintainers and small teams collaborating across multiple AI tools. When an
 
 ## Non-goals
 Automatic agent orchestration, model calls, Notion authorization automation, identity attestation, cryptographic signing, secret scanning, enterprise compliance or execution sandboxing. Notion is the coordination surface for this project's team and a copy/paste source for HandoffLens, not a live integration in v0.3.
+
+
+## Version alignment and test quality
+
+- [Read-only Git snapshot comparison](docs/CLI_SNAPSHOT.md) checks explicit trusted worktrees for revision alignment and clean status; not a signature, live sync, or an automatic merge.
+- [Acceptance checklist and weak-test example](docs/ACCEPTANCE_CHECKLIST.md) demonstrates why a zero exit code alone does not prove correctness.

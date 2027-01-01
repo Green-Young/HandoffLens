@@ -185,3 +185,9 @@ The integration suite creates temporary synthetic local Git repositories and
 calls the CLI process. It does not require external APIs. Linux was actually
 tested; Windows compatibility is by portable implementation until separate
 Windows tests have been run.
+
+
+## Version alignment and test quality
+
+- [Read-only Git snapshot comparison](docs/CLI_SNAPSHOT.md) checks explicit trusted worktrees for revision alignment and clean status; not a signature, live sync, or an automatic merge.
+- [Acceptance checklist and weak-test example](docs/ACCEPTANCE_CHECKLIST.md) demonstrates why a zero exit code alone does not prove correctness.

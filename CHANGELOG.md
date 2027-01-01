@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0-beta candidate
+
+- Read-only explicit Git worktree snapshot comparison, no automatic discovery or test execution.
+- Actual weak-test versus behavior-test demo and bilingual acceptance checklist.
+- Visible project settings/tasks navigation inside the scrollable creation form; include the date in local snapshot timestamps.
+
 ## 0.3.0-beta candidate
 
 - Create a frozen project from a validated form without hand-editing JSON, with explicit replacement and cancel safety.

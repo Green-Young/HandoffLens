@@ -48,6 +48,19 @@ with sync_playwright() as p:
  loc('#newProjectBtn').click();loc('#newProjectName').fill('Too large');loc('#newProjectCommit').fill(h)
  page.evaluate("()=>{for(let i=1;i<500;i++)document.getElementById('addTaskRow').click();[...document.querySelectorAll('.task-form-row')].forEach((row,i)=>{const v=(k,x)=>row.querySelector('[data-field='+k+']').value=x;v('id','T'+i);v('title','Task '+i);v('owner','Owner');v('required_checks',Array.from({length:100},(_,j)=>('k'+j).padEnd(100,'x')).join('\\n'));});}")
  loc('#replaceCurrent').check();loc('#freezeProject').click();expect(loc('#projectCreateError')).to_contain_text('2 MiB');current('Large synthetic');passed('aggregate > 2MiB rejected and old project retained')
+ loc('#closeProject').click()
+ for width,height in [(320,568),(390,844)]:
+  page.set_viewport_size({'width':width,'height':height});loc('#newProjectBtn').click()
+  loc('#addTaskRow').click();loc('#addTaskRow').click()
+  loc('#jumpProjectTasks').click();expect(field('id')).to_be_focused()
+  assert loc('#projectDialog .modal-body').evaluate('(e)=>e.scrollTop')>0
+  loc('#jumpProjectSettings').click();expect(loc('#newProjectName')).to_be_focused()
+  assert loc('#projectDialog .modal-body').evaluate('(e)=>e.scrollTop')==0
+  for button in ('#jumpProjectSettings','#jumpProjectTasks','#freezeProject','#closeProject'):
+   box=loc(button).bounding_box();assert box and box['y']>=0 and box['y']+box['height']<=height+1,button
+  assert page.evaluate('document.documentElement.scrollWidth')<=width+1
+  loc('#closeProject').click()
+ passed('mobile settings and tasks jump; fixed controls fit')
  assert errors==[],errors;assert requests==[],requests;passed('no external network or JS error')
  c.close();b.close()
  print('RESULT',count,'PASS')

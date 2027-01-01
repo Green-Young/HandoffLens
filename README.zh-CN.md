@@ -45,3 +45,9 @@ python examples/live_demo.py --out ./handofflens-demo-results
 导入的 Agent 自报、`local_runner` 字段、审核者姓名均不证明真实性。日志哈希匹配只说明所选日志与记录所写摘要一致，不证明测试真实执行或代码质量。CLI不是沙箱，必须确认你显式执行的命令，建议使用隔离工作区。
 
 本项目没有默认联网、模型费用或账号要求；不包含 Notion 实时自动同步。报告问题时请用合成样例，不上传客户数据、原始日志、账号或密钥。如果项目对你有帮助，欢迎 Star。
+
+
+## 版本对齐与实际测试质量
+
+- [只读 Git 工作树快照对比](docs/CLI_SNAPSHOT.md)：显式选择工作副本，核对完整 commit/tree 与干净状态；不是签名、实时同步或自动合并。
+- [验收清单与弱测试对比](docs/ACCEPTANCE_CHECKLIST.md)：运行实际合成案例，检查为何退出码为零不等于功能正确。
