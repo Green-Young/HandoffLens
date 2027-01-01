@@ -14,13 +14,16 @@ FIXTURE=(lambda n:(FIX/(n+".json")).read_text(encoding="utf8"))
 class Browser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if sync_playwright is None: raise unittest.SkipTest("Optional Playwright package not installed; browser untested")
+        if sync_playwright is None:
+            if os.getenv("HANDOFFLENS_REQUIRE_BROWSER") == "1": raise RuntimeError("Required Playwright package not installed; browser untested")
+            raise unittest.SkipTest("Optional Playwright package not installed; browser untested")
         cls.p=sync_playwright().start()
         kwargs={"headless":True,"chromium_sandbox":True}
         if os.getenv("HANDOFFLENS_CHROMIUM"):kwargs["executable_path"]=os.environ["HANDOFFLENS_CHROMIUM"]
         try:cls.browser=cls.p.chromium.launch(**kwargs)
         except Exception as error:
             cls.p.stop()
+            if os.getenv("HANDOFFLENS_REQUIRE_BROWSER") == "1": raise RuntimeError("Required Chromium unavailable; browser untested") from error
             raise unittest.SkipTest(f"Optional installed Chromium unavailable; browser untested ({type(error).__name__})") from error
     @classmethod
     def tearDownClass(cls):cls.browser.close();cls.p.stop()

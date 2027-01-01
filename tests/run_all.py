@@ -26,6 +26,7 @@ def main():
         print("Node not found: core and integrated tests NOT RUN", flush=True)
         return 2
     if args.browser:
+        env["HANDOFFLENS_REQUIRE_BROWSER"]="1"
         steps.append(("Actual browser DOM (existing Playwright + browser)", [sys.executable,"tests/test_browser_independent.py"], ROOT))
     else:
         print("Actual browser DOM checks NOT RUN (use --browser when available)", flush=True)
