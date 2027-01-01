@@ -636,10 +636,74 @@ def bundle_command(a):
     return 0
 
 
+def snapshot_command(a):
+    """Observe only explicitly selected worktrees; never record paths or branch names."""
+    if not 1 <= len(a.repo) <= 16:
+        raise InputError("Select between one and 16 explicit repositories.")
+    expected_commit = a.expected_commit
+    expected_tree = a.expected_tree
+    for value in (expected_commit, expected_tree):
+        if value is not None and not valid_hex(value):
+            raise InputError("Expected identifiers must be full Git hashes.")
+    if expected_commit and expected_tree and len(expected_commit) != len(expected_tree):
+        raise InputError("Expected commit and tree must use the same Git object format.")
+    expected_commit = expected_commit.lower() if expected_commit else None
+    expected_tree = expected_tree.lower() if expected_tree else None
+
+    observations = []
+    roots = set()
+    for number, path in enumerate(a.repo, 1):
+        try:
+            root = repo_root(path)
+            if root in roots:
+                raise InputError("The same resolved worktree was selected twice.")
+            roots.add(root)
+            first = snapshot(root)
+            second = snapshot(root)
+            if first != second:
+                raise InputError("Git observations changed during the probe; retry in a stable worktree.")
+        except InputError as exc:
+            # Existing InputError messages are deliberately path-free.
+            raise InputError(f"Selection {number}: {exc}") from exc
+        commit, tree, clean = second
+        observations.append({
+            "selection": number,
+            "commit": commit,
+            "tree": tree,
+            "clean": clean,
+            "expected_commit_matches": commit == expected_commit if expected_commit else None,
+            "expected_tree_matches": tree == expected_tree if expected_tree else None,
+        })
+
+    same_commit = len({row["commit"] for row in observations}) == 1
+    same_tree = len({row["tree"] for row in observations}) == 1
+    aligned = same_commit and same_tree and all(
+        row["clean"] and row["expected_commit_matches"] is not False
+        and row["expected_tree_matches"] is not False for row in observations
+    )
+    report = {
+        "schema_version": 1,
+        "kind": "git_snapshot_observation",
+        "all_same_commit": same_commit,
+        "all_same_tree": same_tree,
+        "all_clean_and_aligned": aligned,
+        "observations": observations,
+        "scope": "Sequential local observations only; not atomic, not a receipt, "
+                 "not a test result or proof of execution. No other worktrees discovered.",
+    }
+    write_json(sys.stdout.buffer, report)
+    return 0 if aligned else 1
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="operation", required=True)
+    snap = sub.add_parser("snapshot", help="Observe and compare explicitly selected trusted Git worktrees")
+    snap.add_argument("--repo", required=True, action="append", help="Explicit worktree path; repeat up to 16 times")
+    snap.add_argument("--expected-commit", help="Optional full expected Git commit")
+    snap.add_argument("--expected-tree", help="Optional full expected Git tree")
+    snap.set_defaults(func=snapshot_command)
     r = sub.add_parser("run", help="Run an explicitly trusted check and write a new local receipt")
     r.add_argument("--repo", required=True)
     r.add_argument("--task", required=True)
