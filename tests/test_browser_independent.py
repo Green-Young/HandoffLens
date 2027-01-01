@@ -53,6 +53,25 @@ class Browser(unittest.TestCase):
         return self.page.locator(f'.task-row[data-task-id="{task}"]')
     def status(self,task,status):
         expect(self.row(task)).to_have_attribute("data-status",status)
+    def test_11_append_export_round_trip(self):
+        self.load(FIXTURE("clean"))
+        base=json.loads(FIXTURE("clean"));r=dict(base["receipts"][0],id="R-NEW")
+        self.page.locator("#appendBtn").click();self.page.locator("#receiptInput").fill(json.dumps(r))
+        self.page.locator("#previewAppend").click();expect(self.page.locator("#appendSummary")).to_contain_text("New: 1")
+        self.page.locator("#applyAppend").click();self.status("TASK-01","conflict")
+        self.page.locator("#exportBtn").click()
+        data=self.page.locator("#exportText").input_value();self.assertEqual(len(json.loads(data)["receipts"]),2)
+        with self.page.expect_download() as download:
+            self.page.locator("#downloadExport").click()
+        self.assertEqual(download.value.suggested_filename,"handofflens-bundle.json")
+        self.assertEqual(pathlib.Path(download.value.path()).read_text(encoding="utf8"),data)
+        self.page.locator("#closeExport").click();self.load(data);self.status("TASK-01","conflict")
+    def test_12_append_collision_retains_state(self):
+        self.load(FIXTURE("clean"));r=json.loads(FIXTURE("clean"))["receipts"][0];r["agent"]="Other"
+        self.page.locator("#appendBtn").click();self.page.locator("#receiptInput").fill(json.dumps(r))
+        self.page.locator("#previewAppend").click();expect(self.page.locator("#appendSummary")).to_contain_text("Same ID, different content")
+        expect(self.page.locator("#applyAppend")).to_be_disabled()
+        self.page.locator("#closeAppend").click();self.status("TASK-01","evidence")
     def test_01_sample_first_use(self):
         start=time.monotonic()
         expect(self.page.locator("#sourceTag")).to_contain_text("Sample")

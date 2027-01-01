@@ -19,7 +19,7 @@ dialog{border:1px solid var(--edge);border-radius:20px;background:var(--paper);p
 <body>
 <header><div class="header-inner"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8l3 3-7 7-7-7z"/><path d="m9 11 2 2 4-4"/><path d="M2 5v3M2 5h3M22 19v-3M22 19h-3"/></svg></span><div>HandoffLens<small data-i18n="brand_sub">Agent evidence review</small></div></div><div class="top-actions"><span class="offline"><span class="dot"></span><span data-i18n="offline">100% local</span></span><button id="languageBtn" aria-label="Switch language">中文</button><button id="newImport" class="primary" data-i18n="import_btn">Import bundle</button></div></div></header>
 <main class="page">
-<section class="hero"><div><div class="eyebrow" data-i18n="hero_eyebrow">Review before you merge</div><h1 data-i18n="hero_title">Evidence over assurances.</h1><p data-i18n="hero_desc">See what your agents actually handed off, which commit their evidence belongs to, and what still needs a human check. No account, no model calls, no automatic actions.</p><div class="hero-actions"><button class="primary" id="heroImport" data-i18n="hero_cta">Import JSON or Notion text</button><button id="demoBtn" data-i18n="demo_btn">Try sample project</button></div></div><div class="graphic" aria-hidden="true"><svg viewBox="0 0 240 170" fill="none"><rect x="12" y="14" width="216" height="142" rx="15" fill="#f9fcf2" stroke="#c4d6bd"/><rect x="26" y="29" width="101" height="9" rx="4" fill="#39674c"/><rect x="26" y="49" width="188" height="28" rx="7" fill="#e0ecda"/><circle cx="40" cy="63" r="5" fill="#477953"/><path d="m37 63 2 2 4-4" stroke="#fff" stroke-width="1.3"/><rect x="52" y="59" width="75" height="7" rx="3.5" fill="#7a9c7c"/><rect x="160" y="55" width="45" height="16" rx="7" fill="#c3dcc0"/><rect x="26" y="85" width="188" height="28" rx="7" fill="#f4eaca"/><circle cx="40" cy="99" r="5" fill="#ac8540"/><rect x="52" y="95" width="73" height="7" rx="3.5" fill="#b49d66"/><rect x="160" y="91" width="45" height="16" rx="7" fill="#e8d6a2"/><rect x="26" y="121" width="188" height="21" rx="5" fill="#e9e9df"/><path stroke="#88968a" stroke-width="2" stroke-linecap="round" d="M35 131h90"/><circle cx="206" cy="36" r="10" fill="#f9fcf2" stroke="#78977e"/><path stroke="#78977e" stroke-width="2" stroke-linecap="round" d="m202 36 3 3 5-6"/></svg><span class="hero-note" data-i18n="hero_note">Make the next handoff auditable.</span></div></section>
+<section class="hero"><div><div class="eyebrow" data-i18n="hero_eyebrow">Review before you merge</div><h1 data-i18n="hero_title">Evidence over assurances.</h1><p data-i18n="hero_desc">See what your agents actually handed off, which commit their evidence belongs to, and what still needs a human check. No account, no model calls, no automatic actions.</p><div class="hero-actions"><button class="primary" id="heroImport" data-i18n="hero_cta">Import JSON or Notion text</button><button id="demoBtn" data-i18n="demo_btn">Try sample project</button><button id="appendBtn" data-i18n="append_btn">Append receipts</button><button id="exportBtn" data-i18n="export_btn">Export bundle</button></div></div><div class="graphic" aria-hidden="true"><svg viewBox="0 0 240 170" fill="none"><rect x="12" y="14" width="216" height="142" rx="15" fill="#f9fcf2" stroke="#c4d6bd"/><rect x="26" y="29" width="101" height="9" rx="4" fill="#39674c"/><rect x="26" y="49" width="188" height="28" rx="7" fill="#e0ecda"/><circle cx="40" cy="63" r="5" fill="#477953"/><path d="m37 63 2 2 4-4" stroke="#fff" stroke-width="1.3"/><rect x="52" y="59" width="75" height="7" rx="3.5" fill="#7a9c7c"/><rect x="160" y="55" width="45" height="16" rx="7" fill="#c3dcc0"/><rect x="26" y="85" width="188" height="28" rx="7" fill="#f4eaca"/><circle cx="40" cy="99" r="5" fill="#ac8540"/><rect x="52" y="95" width="73" height="7" rx="3.5" fill="#b49d66"/><rect x="160" y="91" width="45" height="16" rx="7" fill="#e8d6a2"/><rect x="26" y="121" width="188" height="21" rx="5" fill="#e9e9df"/><path stroke="#88968a" stroke-width="2" stroke-linecap="round" d="M35 131h90"/><circle cx="206" cy="36" r="10" fill="#f9fcf2" stroke="#78977e"/><path stroke="#78977e" stroke-width="2" stroke-linecap="round" d="m202 36 3 3 5-6"/></svg><span class="hero-note" data-i18n="hero_note">Make the next handoff auditable.</span></div></section>
 <section aria-label="Project overview"><div class="shell"><div class="project-title"><h2 id="projectName">—</h2><span class="tag" id="sourceTag"></span></div><div class="commit"><span data-i18n="target_commit">Target commit</span> <code id="commitHash">—</code></div></div><div class="stats"><div class="stat"><div class="number" id="statTotal">0</div><div class="stat-label" data-i18n="tasks">Tasks</div><div class="hint" data-i18n="tasks_hint">Frozen task manifest</div></div><div class="stat"><div class="number" id="statEvidence">0</div><div class="stat-label" data-i18n="evidence">Evidence attached</div><div class="hint" data-i18n="evidence_hint">Needs human review</div></div><div class="stat"><div class="number" id="statAttention">0</div><div class="stat-label" data-i18n="attention">Needs attention</div><div class="hint" data-i18n="attention_hint">Failed, stale or incomplete</div></div><div class="stat"><div class="number" id="statWaiting">0</div><div class="stat-label" data-i18n="waiting">Waiting</div><div class="hint" data-i18n="waiting_hint">No report or blocked</div></div></div><div class="trust" role="note"><strong data-i18n="trust_label">Trust boundary</strong><span data-i18n="trust_desc">An imported claim is not independently verified. Even matching a local log hash only checks file bytes, not whether a command really ran or a reviewer is independent.</span></div></section>
 <section class="workspace">
 <div class="panel"><div class="panel-head"><div><h2 data-i18n="ledger">Task ledger</h2><p data-i18n="ledger_desc">Prioritize blockers before accepting a handoff.</p></div><span class="tag" id="visibleCount"></span></div><div class="toolbar"><label class="sr-only" for="search" data-i18n="search_label">Search tasks</label><input id="search" type="search" autocomplete="off" placeholder="Find task, owner or ID"><label class="sr-only" for="statusFilter" data-i18n="filter_label">Filter status</label><select id="statusFilter"></select></div><div class="task-list" id="taskList"></div></div>
@@ -28,6 +28,8 @@ dialog{border:1px solid var(--edge);border-radius:20px;background:var(--paper);p
 <footer class="footer"><span data-i18n="footer_privacy">Data stays in this tab. No storage, telemetry, external requests or imported-command execution.</span><span>HandoffLens · v0.1</span></footer>
 </main>
 <dialog id="importDialog" aria-labelledby="importTitle"><div class="modal-head"><h2 id="importTitle" data-i18n="import_btn">Import bundle</h2><button id="closeImport" aria-label="Close" data-i18n="close_btn">Close</button></div><div class="modal-body"><p data-i18n="import_desc">Paste a JSON bundle or exactly one JSON fenced code block from a Notion handoff. Imports only replace this tab's current view after validation.</p><label for="bundleInput" data-i18n="paste_label">Bundle JSON or Notion text</label><textarea id="bundleInput" spellcheck="false" placeholder='{"schema_version":1,"project":{…},"tasks":[…],"receipts":[…]}'></textarea><div class="notice" data-i18n="import_note">Maximum 2 MiB. No imported input runs as code. Sensitive information can still be present inside a handoff; only import what you intend to review.</div><div id="importError" class="error" role="alert" hidden></div></div><div class="modal-foot"><div class="modal-actions"><button id="pickBundle" data-i18n="file_btn">Choose JSON file</button><input type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown" id="bundleFile" class="file-input"><button id="fillSample" data-i18n="sample_json">Fill sample JSON</button></div><button id="doImport" class="primary" data-i18n="validate_btn">Validate and open</button></div></dialog>
+<dialog id="appendDialog" aria-labelledby="appendTitle"><div class="modal-head"><h2 id="appendTitle" data-i18n="append_btn">Append receipts</h2><button id="closeAppend" data-i18n="close_btn">Close</button></div><div class="modal-body"><p data-i18n="append_note">Paste one receipt, an array, or a single JSON fenced block. Preview first.</p><label for="receiptInput" data-i18n="receipt_input">Receipt JSON / Notion text</label><textarea id="receiptInput" spellcheck="false"></textarea><div id="appendSummary" class="notice" role="status" hidden></div><div id="appendError" class="error" role="alert" hidden></div></div><div class="modal-foot"><button id="previewAppend" data-i18n="preview_btn">Preview</button><button id="applyAppend" class="primary" disabled data-i18n="apply_btn">Apply additions</button></div></dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle"><div class="modal-head"><h2 id="exportTitle" data-i18n="export_btn">Export bundle</h2><button id="closeExport" data-i18n="close_btn">Close</button></div><div class="modal-body"><p class="notice" data-i18n="export_note">JSON may include sensitive imported text. Selected log bytes and temporary hash comparisons are excluded. Review before sharing.</p><label for="exportText" data-i18n="export_label">Current validated JSON</label><textarea id="exportText" readonly></textarea></div><div class="modal-foot"><button id="downloadExport" class="primary" data-i18n="download_btn">Download JSON</button></div></dialog>
 <dialog id="promptDialog" aria-labelledby="promptTitle"><div class="modal-head"><h2 id="promptTitle" data-i18n="prompt_title">Task handoff prompt</h2><button id="closePrompt" data-i18n="close_btn">Close</button></div><div class="modal-body"><p data-i18n="prompt_desc">Copy to your agent or Notion task. Review the prompt before sending. HandoffLens does not contact agents or execute instructions.</p><label for="promptText" data-i18n="prompt_label">Copyable task brief</label><textarea id="promptText" readonly rows="10"></textarea><div id="copyNotice" class="notice" hidden role="status"></div></div><div class="modal-foot"><span class="small muted" data-i18n="manual_copy">Nothing has been sent.</span><button class="primary" id="copyPrompt" data-i18n="copy_btn">Copy prompt</button></div></dialog>
 <input type="file" id="logFile" class="file-input"><div class="toast" id="toast" role="status" hidden></div>
 <script>
@@ -60,7 +62,7 @@ function parseJsonStrict(raw){
  }
  value(0);return parsed
 }
-function parseBundle(input){
+function parseInput(input){
  if(typeof input!=='string')fail('Expected text','input');
  if(new TextEncoder().encode(input).byteLength>MAX_INPUT)fail('Input exceeds 2 MiB','input');
  const raw=input.trim();if(!raw)fail('No input','input');
@@ -72,8 +74,9 @@ function parseBundle(input){
  if(blocks.length!==1)fail('Invalid JSON; provide one JSON block','input');
  parsed=parseJsonStrict(blocks[0][1]);
  }
- return validateBundle(parsed);
+ return parsed;
 }
+function parseBundle(input){return validateBundle(parseInput(input))}
 function validateBundle(b){
  scrubKeys(b);keys(b,['schema_version','project','tasks','receipts'],[],'$');
  if(b.schema_version!==1)fail('Unsupported schema_version','$.schema_version');
@@ -101,11 +104,11 @@ function validateBundle(b){
  const q=p+'.checks['+j+']';keys(c,['name','exit_code','elapsed_ms','log_sha256','argv'],['output_bytes','argv_sha256','argv_redacted','output_complete'],q);
  const name=id(c.name,q+'.name');if(cn.has(name))fail('Duplicate check',q+'.name');cn.add(name);
  if(!Number.isSafeInteger(c.exit_code))fail('Invalid exit code',q+'.exit_code');
- if(typeof c.elapsed_ms!=='number'||!Number.isFinite(c.elapsed_ms)||c.elapsed_ms<0)fail('Invalid elapsed_ms',q+'.elapsed_ms');
+ if(typeof c.elapsed_ms!=='number'||!Number.isFinite(c.elapsed_ms)||c.elapsed_ms<0||c.elapsed_ms>1e15)fail('Invalid elapsed_ms',q+'.elapsed_ms');
  const args=arr(c.argv,q+'.argv',100).map((a,k)=>{if(typeof a!=='string'||a.length>4096||a.includes('\u0000'))fail('Invalid argument',q+'.argv['+k+']');return a});
  if(args.length===0||!args[0].trim())fail('Missing command argument',q+'.argv');
  const out={name,exit_code:c.exit_code,elapsed_ms:c.elapsed_ms,log_sha256:hex(c.log_sha256,shaRe,q+'.log_sha256'),argv:args};
- if(Object.hasOwn(c,'output_bytes')){if(!Number.isSafeInteger(c.output_bytes)||c.output_bytes<0)fail('Invalid output_bytes',q+'.output_bytes');out.output_bytes=c.output_bytes}
+ if(Object.hasOwn(c,'output_bytes')){if(!Number.isSafeInteger(c.output_bytes)||c.output_bytes<0||c.output_bytes>MAX_LOG)fail('Invalid output_bytes',q+'.output_bytes');out.output_bytes=c.output_bytes}
  if(Object.hasOwn(c,'argv_sha256'))out.argv_sha256=hex(c.argv_sha256,shaRe,q+'.argv_sha256');
  if(Object.hasOwn(c,'output_complete')){if(typeof c.output_complete!=='boolean')fail('Invalid output_complete',q+'.output_complete');out.output_complete=c.output_complete}
  if(Object.hasOwn(c,'argv_redacted')){if(typeof c.argv_redacted!=='boolean')fail('Invalid argv_redacted',q+'.argv_redacted');out.argv_redacted=c.argv_redacted}
@@ -120,15 +123,39 @@ function validateBundle(b){
  });
  return {schema_version:1,project,tasks,receipts}
 }
+function bundleText(b){const data=JSON.stringify(b);if(new TextEncoder().encode(data).byteLength>MAX_INPUT)fail('Combined bundle exceeds 2 MiB','input');return data}
+function previewAppend(base,input){
+ const raw=parseInput(input),incoming=Array.isArray(raw)?raw:[raw];arr(incoming,'incoming',MAX_ITEMS*4);if(!incoming.length)fail('No receipts','incoming');
+ const current=validateBundle(base),byId=new Map(current.receipts.map(r=>[r.id,r])),additions=[],duplicates=[],collisions=[];
+ for(const item of incoming){const r=validateBundle({...current,receipts:[item]}).receipts[0];if(byId.has(r.id)){(JSON.stringify(byId.get(r.id))===JSON.stringify(r)?duplicates:collisions).push(r)}else{byId.set(r.id,r);additions.push(r)}}
+ const candidate=validateBundle({...current,receipts:[...current.receipts,...additions]});bundleText(candidate);
+ const fresh=r=>r.commit===candidate.project.commit&&(!candidate.project.tree||r.tree===candidate.project.tree);
+ const conflicts=new Set(analyze(candidate).filter(x=>x.flags.conflict).map(x=>x.task.id));
+ return {candidate,additions,duplicates,collisions,stale:additions.filter(r=>!fresh(r)),conflicts:additions.filter(r=>fresh(r)&&conflicts.has(r.task_id))}
+}
+// Canonical Python ensure_ascii JSON argv SHA-256; limited to already validated input.
+function argvDigest(argv){
+ const raw=JSON.stringify(argv).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ const bytes=new TextEncoder().encode(raw),size=Math.ceil((bytes.length+9)/64)*64,data=new Uint8Array(size);
+ data.set(bytes);data[bytes.length]=128;new DataView(data.buffer).setUint32(size-4,bytes.length*8);
+ const k=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64),v=new DataView(data.buffer),rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let off=0;off<size;off+=64){for(let i=0;i<16;i++)w[i]=v.getUint32(off+i*4);for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(rr(x,7)^rr(x,18)^(x>>>3))+w[i-7]+(rr(y,17)^rr(y,19)^(y>>>10))}
+ let [a,b,c,d,e,f,g,j]=h;for(let i=0;i<64;i++){const t1=(j+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+k[i]+w[i])>>>0,t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))>>>0;j=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+ [a,b,c,d,e,f,g,j].forEach((x,i)=>h[i]=(h[i]+x)>>>0)}
+ return h.map(x=>x.toString(16).padStart(8,'0')).join('')
+}
+function runnerIncomplete(r){return r.origin==='local_runner'&&(!r.tree||r.repo_unchanged!==true||r.command_status!=='exited'||r.checks.some(c=>c.output_complete!==true))}
+function argvMismatch(r){return r.checks.some(c=>c.argv_redacted===false&&c.argv_sha256&&argvDigest(c.argv)!==c.argv_sha256)}
 function analyze(bundle){
  const taskMap=new Map(bundle.tasks.map(t=>[t.id,t])), receiptsBy=new Map(bundle.tasks.map(t=>[t.id,[]])), results=new Map();
  bundle.receipts.forEach(r=>receiptsBy.get(r.task_id).push(r));
- const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
+ const normalize=s=>s.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().toLowerCase();
  function assess(t){
  if(results.has(t.id))return results.get(t.id);
  const receipts=receiptsBy.get(t.id),fresh=receipts.filter(r=>r.commit===bundle.project.commit && (!bundle.project.tree||r.tree===bundle.project.tree));
  const dependencies=t.depends_on.map(d=>assess(taskMap.get(d)));
- const flags={noReport:receipts.length===0,stale:receipts.length>0&&fresh.length===0,conflict:fresh.length>1,failed:fresh.some(r=>r.repo_unchanged===false||(r.command_status!==undefined&&r.command_status!=='exited')||r.checks.some(c=>c.exit_code!==0||c.output_complete===false)),selfReview:fresh.some(r=>r.reviewer&&normalize(r.reviewer)===normalize(r.agent)),ownerMismatch:fresh.some(r=>normalize(r.agent)!==normalize(t.owner)),missingChecks:fresh.length===1?t.required_checks.filter(n=>!fresh[0].checks.some(c=>c.name===n)):[],blocked:dependencies.filter(d=>d.status!=='evidence').map(d=>d.task.id)};
+ const flags={noReport:receipts.length===0,stale:receipts.length>0&&fresh.length===0,conflict:fresh.length>1,failed:fresh.some(r=>r.repo_unchanged===false||(r.command_status!==undefined&&r.command_status!=='exited')||r.checks.some(c=>c.exit_code!==0||c.output_complete===false)||argvMismatch(r)),runnerIncomplete:fresh.some(runnerIncomplete),selfReview:fresh.some(r=>r.reviewer&&normalize(r.reviewer)===normalize(r.agent)),ownerMismatch:fresh.some(r=>normalize(r.agent)!==normalize(t.owner)),missingChecks:fresh.length===1?t.required_checks.filter(n=>!fresh[0].checks.some(c=>c.name===n)):[],blocked:dependencies.filter(d=>d.status!=='evidence').map(d=>d.task.id)};
  let status;
  if(flags.conflict)status='conflict';
  else if(flags.failed)status='failed';
@@ -136,7 +163,7 @@ function analyze(bundle){
  else if(flags.stale)status='stale';
  else if(flags.blocked.length)status='blocked';
  else if(flags.noReport)status='missing';
- else if(flags.missingChecks.length||t.required_checks.length===0||fresh[0].checks.length===0)status='incomplete';
+ else if(flags.runnerIncomplete||flags.missingChecks.length||t.required_checks.length===0||fresh[0].checks.length===0)status='incomplete';
  else if(fresh[0].origin==='self_reported')status='self';
  else status='evidence';
  const result={task:t,receipts,fresh,dependencies,flags,status};results.set(t.id,result);return result
@@ -147,6 +174,7 @@ async function sha256Hex(bytes){
  if(!globalThis.crypto||!crypto.subtle)throw new Error('WebCrypto unavailable in this browser context');
  const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
 }
+window.HandoffLensMerge=Object.freeze({previewAppend,bundleText,argvDigest});
 window.HandoffLens=Object.freeze({parseBundle,validateBundle,analyze,sha256Hex,MAX_INPUT,MAX_LOG});
 const messages={
  en:{
@@ -156,13 +184,15 @@ const messages={
  return_ledger:'返回任务清单',brand_sub:'多 Agent 交接验收台',offline:'完全本地',import_btn:'导入交接包',hero_eyebrow:'在合并之前核对证据',hero_title:'别只听说，拿证据说话。',hero_desc:'看清 Agent 交出了什么、证据对应哪个版本、还有哪些需要人工验收。无需账户，不调用模型，不自动执行任何操作。',hero_cta:'导入 JSON 或 Notion 文本',demo_btn:'体验示例项目',hero_note:'让每一次交接都能被复核。',target_commit:'目标提交',tasks:'任务总数',tasks_hint:'冻结的任务清单',evidence:'已附证据',evidence_hint:'仍需人工审阅',attention:'需处理',attention_hint:'失败、过期或不完整',waiting:'等待中',waiting_hint:'未交付或依赖阻塞',trust_label:'信任边界',trust_desc:'导入的声明不等于独立实测。即使本地日志哈希一致，也只证明文件字节一致，不证明命令实际执行、审阅者独立。',ledger:'任务清单',ledger_desc:'先解决阻塞，再验收交付。',search_label:'搜索任务',search_placeholder:'搜索任务、负责人或 ID',filter_label:'筛选状态',task_detail:'交接详情',footer_privacy:'数据仅留在此标签页，不保存、不跟踪、不联网、不执行导入命令。',import_desc:'粘贴 JSON 交接包，或 Notion 交接页中的单个 JSON 代码块。只有通过结构校验后才替换当前视图。',paste_label:'JSON 或 Notion 文本',import_note:'最大 2 MiB；不会执行导入文本。交接包可能包含敏感资料，请仅导入你要审阅的内容。',file_btn:'选择 JSON 文件',sample_json:'填入示例 JSON',validate_btn:'验证并打开',prompt_title:'任务交接提示词',prompt_desc:'复制到 Agent 或 Notion 任务页。发送前检查内容；HandoffLens 不联系 Agent，也不执行提示词。',prompt_label:'可复制的任务说明',manual_copy:'尚未发送任何内容。',copy_btn:'复制提示词',close_btn:'关闭',sample_tag:'合成示例',imported_tag:'导入数据',all_status:'全部状态',empty_results:'暂无匹配任务，请更换筛选条件。',empty_detail:'选择一个任务以查看证据。',state_missing:'未交付',state_blocked:'依赖阻塞',state_self:'仅自报',state_failed:'检查失败',state_stale:'版本过期',state_conflict:'证据冲突',state_review:'审阅风险',state_incomplete:'证据不足',state_evidence:'已附证据',reason_missing:'还没有提交此任务的交接记录。',reason_blocked:'至少一项前置任务缺少符合条件的证据，请先处理依赖。',reason_self:'当前交接记录声明为自报，即使退出码为 0 也只是导入声明。',reason_failed:'当前记录声明命令失败、运行中仓库变化或输出捕获不完整，不应验收。',reason_stale:'没有记录匹配当前目标 commit（及可选 tree），请针对当前版本重跑。',reason_conflict:'同一任务存在多份当前版本记录。必须明确解决冲突，工具不会自动挑出一份通过结果。',reason_review:'当前记录存在自审或负责人不一致，需要独立核对角色。',reason_incomplete:'缺少必需检查，或没有非空检查清单，不应视为可验收。',reason_evidence:'记录匹配声明的版本，包含所有所需零退出码检查，无已识别依赖阻塞；证据已附，不等于独立实测。',depends:'前置依赖',no_dep:'未声明前置依赖。',required:'必需检查',no_required:'未声明必需检查；不可判定验收就绪。',receipts:'已导入交接记录',no_receipts:'暂无交接记录。',fresh:'目标匹配',stale:'目标不匹配',agent:'执行 Agent',reviewer:'审阅者',no_reviewer:'未声明',self_review:'提醒：执行者与审阅者相同。',owner_mismatch:'提醒：记录的执行者与任务负责人不一致。',origin_local:'声明来自本地运行器',origin_self:'自报记录',missing_checks:'缺少必需检查',blocked_deps:'阻塞依赖',more_reasons:'其他提醒',receipt_claim:'导入记录，并非独立执行证明。',check_exit:'声明退出码',check_time:'耗时',log_sha:'日志 SHA-256',verify_log:'比对本地日志哈希',hash_match:'哈希已匹配 · 仅字节一致，不证明实际执行',hash_mismatch:'哈希不匹配 · 文件字节不一致',hash_error:'未能完成哈希校验。',hash_busy:'正在本地读取所选文件…',log_large:'日志大于 64 MiB，未读取文件。',log_missing:'请先选择本地文件。',copied:'已复制提示词，尚未发送。',copy_manual:'文本已选中。请按 Ctrl+C 或使用浏览器复制功能。',copy_task:'生成交接提示词',import_ok:'结构校验通过，已打开。',import_fail:'导入未通过，保留此前视图。',file_large:'文件超过 2 MiB，未读取。',file_error:'无法读取文件。',sample_loaded:'已加载合成示例。',status_other:'其他',review_required:'需人工审阅',zero_code:'0（声明）',nonzero_code:'非零（声明）',command_redacted:'参数已由生成方脱敏',repo_changed:'运行期间仓库变化',output_incomplete:'输出捕获不完整',command_state:'声明的命令状态',dependency_short:'项依赖',result_count:'项显示',missing_report:'未提交',source_label:'来源',meta_receipt:'记录',hash_no_exec:'仅比对所选文件，不执行或验证命令。',tree_label:'树',commit_label:'提交',output_bytes:'声明输出字节数',args_digest:'参数摘要',fresh_count:'份当前记录',extra_stale:'保留历史记录，不对新版本作通过判断。',no_network:'本地处理'
  }
 };
-let language='en',bundle,analysis=[],selected=null,source='sample',epoch=0,logTarget=null,toastTimer=null,importGeneration=0,logGeneration=0;
+Object.assign(messages.en,{append_btn:'Append receipts',export_btn:'Export bundle',append_note:'Paste one receipt, an array, or a single JSON fenced block. Preview first; existing data is never overwritten.',receipt_input:'Receipt JSON / Notion text',preview_btn:'Preview',apply_btn:'Apply additions',append_new:'New',append_duplicate:'Identical duplicates',append_collision:'Same ID, different content — rejected',append_stale:'Historical target',append_conflict:'Current receipt conflict',append_ok:'Receipts appended.',append_reject:'No changes applied.',export_note:'JSON may include sensitive imported text. Selected log bytes, interface-local paths and temporary hash comparisons are excluded. Review before sharing.',export_label:'Current validated JSON',download_btn:'Download JSON',runner_fields:'Local-runner integrity fields missing; cannot unlock dependencies.'});
+Object.assign(messages.zh,{append_btn:'追加回执',export_btn:'导出交接包',append_note:'粘贴单条回执、数组或唯一 JSON 代码块。先预览，再提交；不覆盖已有记录。',receipt_input:'回执 JSON / Notion 文本',preview_btn:'预览',apply_btn:'确认追加',append_new:'新增',append_duplicate:'相同重复项',append_collision:'同 ID 内容不同 — 拒绝',append_stale:'历史版本',append_conflict:'当前回执冲突',append_ok:'回执已追加。',append_reject:'未应用任何更改。',export_note:'JSON 包含原始导入字段，可能含敏感文本；不含所选日志字节、界面记录的本地文件路径或临时哈希匹配。分享前请检查。',export_label:'当前已校验 JSON',download_btn:'下载 JSON',runner_fields:'本地运行记录缺少完整性字段，不能解除依赖阻塞。'});
+let language='en' ,bundle,analysis=[],selected=null,source='sample',epoch=0,logTarget=null,toastTimer=null,importGeneration=0,logGeneration=0;
 const hashMatches=new Map(),logGenerations=new Map();
 const $=id=>document.getElementById(id);
 const t=k=>messages[language][k]||messages.en[k]||k;
 const statuses=['evidence','self','failed','stale','blocked','missing','incomplete','conflict','review'];
 const statusLabel=s=>t('state_'+s);
-const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
+const normalize=s=>s.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim().toLowerCase();
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node}
 function badge(status){return el('span','badge '+status,statusLabel(status))}
 function button(text,cls,action){const btn=el('button',cls,text);btn.type='button';if(action)btn.addEventListener('click',action);return btn}
@@ -178,11 +208,11 @@ const sampleTasks=[
  {id:'HL-05',title:'Audit offline behavior',owner:'Elm',depends_on:[],required_checks:['network']},
  {id:'HL-06',title:'Prepare release checklist',owner:'Fern',depends_on:[],required_checks:['docs']}
 ];
-const sampleChecks=(name,code=0)=>({name,exit_code:code,elapsed_ms:42,log_sha256:SAMPLE_HASH,argv:['python','-m','unittest',name]});
+const sampleChecks=(name,code=0)=>({name,exit_code:code,output_complete:true,elapsed_ms:42,log_sha256:SAMPLE_HASH,argv:['python','-m','unittest',name]});
 const sampleBundle={schema_version:1,project:{name:'Harbor · synthetic demo',commit:sampleCommit},tasks:sampleTasks,receipts:[
- {id:'R-01',task_id:'HL-01',agent:'Atlas',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',checks:[sampleChecks('schema')]},
- {id:'R-02',task_id:'HL-02',agent:'Birch',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',checks:[sampleChecks('unit'),sampleChecks('browser',1)]},
- {id:'R-04',task_id:'HL-04',agent:'Dune',commit:oldCommit,origin:'local_runner',checks:[sampleChecks('hash')]},
+ {id:'R-01',task_id:'HL-01',agent:'Atlas',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',tree:'c'.repeat(40),repo_unchanged:true,command_status:'exited',checks:[sampleChecks('schema')]},
+ {id:'R-02',task_id:'HL-02',agent:'Birch',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',tree:'c'.repeat(40),repo_unchanged:true,command_status:'exited',checks:[sampleChecks('unit'),sampleChecks('browser',1)]},
+ {id:'R-04',task_id:'HL-04',agent:'Dune',commit:oldCommit,origin:'local_runner',tree:'c'.repeat(40),repo_unchanged:true,command_status:'exited',checks:[sampleChecks('hash')]},
  {id:'R-05',task_id:'HL-05',agent:'Elm',commit:sampleCommit,origin:'self_reported',checks:[sampleChecks('network')]}
 ]};
 function projectName(){return source==='sample'&&language==='zh'?'Harbor · 合成示例':bundle.project.name}
@@ -239,7 +269,7 @@ function renderDetail(){
  const {task,status,flags,receipts,dependencies}=item;
  $('selectedTitle').textContent=task.title;$('selectedMeta').textContent=task.id+' · '+task.owner;badgeHost.append(badge(status));
  const summary=el('div','detail-summary');addText(summary,'h3','',statusLabel(status));addText(summary,'p','',t('reason_'+status));detail.append(summary);
- const extra=[];
+ const extra=[];if(flags.runnerIncomplete)extra.push(t('runner_fields'));if(item.fresh.some(argvMismatch))extra.push(language==='zh'?'原始命令摘要与参数不一致。':'Raw command digest does not match the arguments.');
  if(flags.blocked.length&&status!=='blocked')extra.push(t('blocked_deps')+': '+flags.blocked.join(', '));
  if(flags.missingChecks.length)extra.push(t('missing_checks')+': '+flags.missingChecks.join(', '));
  if(flags.selfReview&&status!=='review')extra.push(t('self_review'));
@@ -277,9 +307,25 @@ function renderDetail(){
  }
  rc.append(box)
  }
- const actions=el('div','detail-actions');actions.append(button(t('copy_task'),'primary',()=>openPrompt(task)));
+ const actions=el('div','detail-actions');actions.append(button(t('copy_task'),'primary',()=>openPrompt(task)),button(t('append_btn'),'',openAppend));
  detail.append(actions);
 }
+let appendPreview=null;
+function resetAppend(){appendPreview=null;$('applyAppend').disabled=true;$('appendError').hidden=true;$('appendSummary').hidden=true}
+function openAppend(){resetAppend();$('receiptInput').value='';$('appendDialog').showModal();$('receiptInput').focus()}
+function showAppendPreview(){
+ resetAppend();try{const p=previewAppend(bundle,$('receiptInput').value);appendPreview={p,epoch,input:$('receiptInput').value};
+ const box=$('appendSummary');box.replaceChildren();
+ for(const [label,rows] of [['append_new',p.additions],['append_duplicate',p.duplicates],['append_collision',p.collisions],['append_stale',p.stale],['append_conflict',p.conflicts]])box.append(el('p','small',t(label)+': '+rows.length+(rows.length?' — '+rows.slice(0,12).map(r=>r.id+' / '+r.task_id).join(', ')+(rows.length>12?' …':''):'')));
+ box.hidden=false;$('applyAppend').disabled=p.collisions.length>0||p.additions.length===0;
+ }catch(e){$('appendError').textContent=t('append_reject')+' '+e.message;$('appendError').hidden=false}
+}
+function applyAppend(){
+ const x=appendPreview;if(!x||x.epoch!==epoch||x.input!==$('receiptInput').value||x.p.collisions.length||!x.p.additions.length)return;
+ bundle=x.p.candidate;source='imported';analysis=analyze(bundle);epoch++;hashMatches.clear();logGenerations.clear();logTarget=null;render();$('appendDialog').close();resetAppend();toast(t('append_ok'))
+}
+function openExport(){$('exportText').value=bundleText(bundle);$('exportDialog').showModal();$('exportText').focus()}
+function downloadExport(){const url=URL.createObjectURL(new Blob([bundleText(bundle)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='handofflens-bundle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function openImport(){
  importGeneration++;
  $('importError').hidden=true;$('importError').textContent='';
@@ -301,6 +347,7 @@ function openPrompt(task){
 }
 
 $('languageBtn').addEventListener('click',()=>{language=language==='en'?'zh':'en';applyLanguage()});
+$('appendBtn').addEventListener('click',openAppend);$('closeAppend').addEventListener('click',()=>$('appendDialog').close());$('appendDialog').addEventListener('close',resetAppend);$('receiptInput').addEventListener('input',resetAppend);$('previewAppend').addEventListener('click',showAppendPreview);$('applyAppend').addEventListener('click',applyAppend);$('exportBtn').addEventListener('click',openExport);$('closeExport').addEventListener('click',()=>$('exportDialog').close());$('downloadExport').addEventListener('click',downloadExport);
 $('newImport').addEventListener('click',openImport);$('heroImport').addEventListener('click',openImport);$('closeImport').addEventListener('click',()=>{importGeneration++;$('importDialog').close()});
 $('importDialog').addEventListener('close',()=>{importGeneration++});
 $('bundleInput').addEventListener('input',()=>{importGeneration++;$('importError').hidden=true});

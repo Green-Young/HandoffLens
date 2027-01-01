@@ -14,6 +14,9 @@ def receipt(i, task_id, *, agent="builder", reviewer=None, commit=CURRENT, origi
          "checks":checks if checks is not None else [
             {"name":"unit","exit_code":0,"elapsed_ms":12,"log_sha256":LOG_HASH,"argv":["python","-c","print('ok')"]}
          ]}
+    if origin=="local_runner":
+        obj.update(tree="c"*40,repo_unchanged=True,command_status="exited")
+        for check in obj["checks"]: check["output_complete"]=True
     if reviewer is not None: obj["reviewer"]=reviewer
     return obj
 

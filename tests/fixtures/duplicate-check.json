@@ -32,7 +32,8 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         },
         {
           "name": "unit",
@@ -43,9 +44,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     }
   ]
 }

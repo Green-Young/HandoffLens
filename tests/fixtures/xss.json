@@ -32,9 +32,13 @@
             "echo",
             "<img onerror='window.__QA_PWNED=3' src='https://example.invalid/arg'>",
             "$(touch SHOULD_NOT_EXECUTE)"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     }
   ]
 }

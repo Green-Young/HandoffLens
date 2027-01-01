@@ -118,9 +118,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     },
     {
       "id": "R-FAIL",
@@ -138,9 +142,13 @@
             "python",
             "-c",
             "raise SystemExit(7)"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     },
     {
       "id": "R-MISSING",
@@ -158,9 +166,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     },
     {
       "id": "R-BLOCK",
@@ -178,9 +190,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
-      ]
+      ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited"
     },
     {
       "id": "R-CLEAN",
@@ -198,9 +214,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
       ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited",
       "reviewer": "Independent"
     },
     {
@@ -219,9 +239,13 @@
             "python",
             "-c",
             "print('ok')"
-          ]
+          ],
+          "output_complete": true
         }
       ],
+      "tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "repo_unchanged": true,
+      "command_status": "exited",
       "reviewer": "Heidi"
     }
   ]
