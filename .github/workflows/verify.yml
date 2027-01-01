@@ -1,0 +1,29 @@
+name: Local verification equivalents
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Report runtime versions
+        run: |
+          python --version
+          git --version
+          node --version
+      - name: Run CLI and browser core verification
+        run: python tests/run_all.py
