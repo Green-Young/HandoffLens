@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Synthetic QA",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "tasks": [
+    {
+      "id": "SELF",
+      "title": "Self-report only",
+      "owner": "Alice",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "STALE",
+      "title": "Old commit",
+      "owner": "Bob",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "FAIL",
+      "title": "Failed check",
+      "owner": "Carol",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "MISSING",
+      "title": "Missing required checks",
+      "owner": "Dave",
+      "depends_on": [],
+      "required_checks": [
+        "unit",
+        "integration"
+      ]
+    },
+    {
+      "id": "BLOCK",
+      "title": "Dependency blocked",
+      "owner": "Eve",
+      "depends_on": [
+        "FAIL"
+      ],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "CLEAN",
+      "title": "Current local-runner claim",
+      "owner": "Frank",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "UNREVIEWED",
+      "title": "No receipt",
+      "owner": "Grace",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    },
+    {
+      "id": "SELFREVIEW",
+      "title": "Same reviewer",
+      "owner": "Heidi",
+      "depends_on": [],
+      "required_checks": [
+        "unit"
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "id": "R-SELF",
+      "task_id": "SELF",
+      "agent": "Alice",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "self_reported",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-STALE",
+      "task_id": "STALE",
+      "agent": "Bob",
+      "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-FAIL",
+      "task_id": "FAIL",
+      "agent": "Carol",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 7,
+          "elapsed_ms": 5,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "raise SystemExit(7)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-MISSING",
+      "task_id": "MISSING",
+      "agent": "Dave",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-BLOCK",
+      "task_id": "BLOCK",
+      "agent": "Eve",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-CLEAN",
+      "task_id": "CLEAN",
+      "agent": "Frank",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ],
+      "reviewer": "Independent"
+    },
+    {
+      "id": "R-SELFREVIEW",
+      "task_id": "SELFREVIEW",
+      "agent": "Heidi",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ],
+      "reviewer": "Heidi"
+    }
+  ]
+}

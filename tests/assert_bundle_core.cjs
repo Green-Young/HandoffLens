@@ -1,0 +1,13 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict'), crypto=require('node:crypto');
+const [html,bundle]=process.argv.slice(2);
+const text=fs.readFileSync(html,'utf8');
+const script=text.slice(text.indexOf('<script>')+8);
+const marker='window.HandoffLens=Object.freeze({parseBundle,validateBundle,analyze,sha256Hex,MAX_INPUT,MAX_LOG});';
+assert(script.includes(marker));
+const ctx=vm.createContext({window:{},TextEncoder,crypto:crypto.webcrypto});
+vm.runInContext(script.slice(0,script.indexOf(marker)+marker.length),ctx);
+const api=ctx.window.HandoffLens;
+const b=api.parseBundle(fs.readFileSync(bundle,'utf8'));assert.equal(b.receipts.length,6);
+const states=Object.fromEntries(api.analyze(b).map(x=>[x.task.id,x.status]));
+assert.deepEqual(states,{GOOD:'evidence',FAIL:'failed',STALE:'stale',DIRTY:'failed',CAP:'failed',BLOCKED:'blocked'});
+console.log('actual analysis statuses',JSON.stringify(states));

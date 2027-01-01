@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Review agent handoffs, commit freshness, dependencies and test evidence locally. No account or network required.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>HandoffLens — evidence over assurances</title>
+<style>
+:root{--bg:#f7f7ef;--paper:#fffef9;--ink:#23352e;--muted:#52655e;--edge:#dce1d5;--sage:#e3ece0;--sage2:#c9ddca;--green:#386b52;--dark:#1e4837;--amber:#8b5a16;--red:#9e3d36;--radius:17px;--shadow:0 14px 34px #364a3810;--sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}button,input,select,textarea{font:inherit}button,.file-label{min-height:44px;border-radius:10px;padding:9px 15px;border:1px solid var(--edge);font-weight:650;background:var(--paper);color:var(--ink);cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover,.file-label:hover{background:var(--sage);transform:translateY(-1px)}button:active,.file-label:active{transform:scale(.98)}button.primary{background:var(--dark);color:white;border-color:var(--dark)}button.primary:hover{background:#28664d}button:disabled{opacity:.55;cursor:not-allowed;transform:none}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.file-label:focus-visible{outline:3px solid #578c70;outline-offset:3px}a{color:var(--dark)}h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4vw,54px);letter-spacing:-.055em;line-height:1.05;font-weight:750}h2{font-size:19px;line-height:1.25;letter-spacing:-.025em}h3{font-size:16px}small,.small{font-size:12px}.muted{color:var(--muted)}code,.mono{font-family:var(--mono);overflow-wrap:anywhere}code{background:#edf0e8;border-radius:5px;padding:2px 5px;font-size:.9em}
+header{position:sticky;top:0;z-index:10;background:rgba(247,247,239,.97);border-bottom:1px solid var(--edge);backdrop-filter:blur(9px)}.header-inner,.page{max-width:1440px;margin:auto;padding:0 28px}.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:780;font-size:21px;letter-spacing:-.05em}.brand-mark{width:39px;height:39px;border:2px solid var(--dark);border-radius:13px;display:grid;place-items:center;color:var(--dark);transform:rotate(-5deg)}.brand-mark svg{height:23px;width:23px}.brand small{font:600 11px var(--sans);letter-spacing:0;display:block;margin-top:-2px;color:var(--muted)}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.offline{display:flex;align-items:center;gap:7px;color:var(--green);font-size:12px;font-weight:700;margin-right:4px}.dot{width:8px;height:8px;display:inline-block;border-radius:100%;background:#4e8c62}.page{padding-top:28px;padding-bottom:36px}.hero{position:relative;overflow:hidden;border-radius:24px;background:#e9ecdf;border:1px solid #d6e0ce;padding:30px 34px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.31fr);align-items:center;gap:22px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;margin-bottom:11px}.hero p{max-width:760px;color:var(--muted);font-size:16px;margin-top:13px}.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}.graphic{display:grid;place-items:center;min-height:158px}.graphic svg{max-width:100%;width:230px}.hero-note{font-size:11px;line-height:1.3;color:var(--muted);text-align:center;font-weight:650}.shell{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:27px 0 14px}.project-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.project-title h2{font-size:24px;overflow-wrap:anywhere}.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:#e9e9df;color:#4d5a4d;border-radius:999px;font-size:12px;font-weight:700}.commit{font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow);min-width:0}.stat .number{display:flex;gap:8px;align-items:baseline;font-size:34px;font-weight:750;letter-spacing:-.055em;line-height:1.1}.stat-label{font-weight:700;color:var(--muted);font-size:13px;margin-top:5px}.stat .hint{font-size:11px;color:var(--muted);line-height:1.4;margin-top:3px}.trust{border:1px solid #d5dccc;background:#f1f4ed;border-radius:12px;padding:11px 14px;color:#3a5445;display:flex;align-items:baseline;gap:8px;font-size:13px;margin:0 0 17px}.trust strong{flex-shrink:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(320px,1fr);gap:15px;align-items:start}.panel{background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.panel-head{padding:19px 19px 17px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.panel-head p{color:var(--muted);font-size:12px;margin-top:4px}.panel-body{padding:17px 19px}.toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.43fr);gap:8px;padding:12px 18px;border-bottom:1px solid var(--edge)}input[type=search],select,textarea{width:100%;color:var(--ink);background:#fbfcf8;border:1px solid #cdd7c9;border-radius:9px;min-height:44px;padding:10px 12px}textarea{min-height:162px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical}input::placeholder,textarea::placeholder{color:#67776d}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.task-list{display:flex;flex-direction:column;gap:0;overflow:hidden;border-radius:0 0 var(--radius) var(--radius)}.task-row{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;padding:14px 17px;min-height:76px;text-align:left;width:100%;border:0;border-radius:0;background:transparent;border-bottom:1px solid #e6e8df;font-weight:400;transform:none;box-shadow:none}.task-row:hover{transform:none;background:#f1f4ea}.task-row:active{transform:none}.task-row:last-child{border-bottom:0}.task-row[aria-pressed=true]{background:#e7eee2;box-shadow:inset 3px 0 #588567}.task-row:focus-visible{outline-offset:-4px}.task-name{font-weight:700;overflow-wrap:anywhere;line-height:1.4}.task-meta{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.arrow{font-size:18px;color:#63816d}.badge{display:inline-flex;max-width:100%;align-items:center;gap:6px;justify-self:start;font-size:11px;font-weight:750;line-height:1.35;padding:6px 8px;border-radius:8px;border:1px solid transparent;overflow-wrap:anywhere}.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}.evidence{background:#dcebdd;color:#305a40;border-color:#c5dbc8}.self{background:#fff0ce;color:#805016;border-color:#eddbad}.failed,.conflict,.review{background:#fbe4dd;color:#963e34;border-color:#ebc6bd}.stale{background:#ece5f4;color:#654986;border-color:#d8c6e8}.blocked{background:#e5e9ec;color:#475b6b;border-color:#cfdae2}.missing,.incomplete{background:#f0efe5;color:#636448;border-color:#e0deca}.empty{text-align:center;padding:35px 20px;color:var(--muted)}.detail-head{display:block}.return-ledger{display:none;margin-top:12px}.detail-head,.task-list,#detailPanel,.task-row{scroll-margin-top:90px}.detail-identity{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.detail-identity h2{overflow-wrap:anywhere}.detail-summary{background:#f3f5ed;border:1px solid var(--edge);padding:13px;border-radius:12px;margin-bottom:16px;line-height:1.5}.detail-summary p{font-size:13px;color:var(--muted);margin-top:5px}.detail-section{margin:0 0 18px}.detail-section:last-child{margin-bottom:0}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.section-title h3{font-size:14px;font-weight:750}.dependency{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid var(--edge);border-radius:8px;margin-top:6px;font-size:12px;overflow-wrap:anywhere}.checklist{display:flex;flex-wrap:wrap;gap:6px}.pill{padding:3px 8px;background:#eef0e7;border:1px solid var(--edge);border-radius:7px;font-size:12px;overflow-wrap:anywhere}.receipt{border:1px solid var(--edge);padding:12px;border-radius:12px;margin-top:8px;background:#fcfcf6}.receipt-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.receipt-head strong{overflow-wrap:anywhere}.receipt-meta{font-size:11px;color:var(--muted);margin:6px 0;overflow-wrap:anywhere}.receipt-check{border-top:1px solid #e3e7dc;margin-top:9px;padding-top:9px}.rowline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.rowline strong{overflow-wrap:anywhere}.check-meta{font-size:12px;color:var(--muted);margin-top:4px}.argv{display:block;font-size:11px;white-space:pre-wrap;word-break:break-all;padding:6px 8px;margin-top:7px}.hashline{font-size:11px;overflow-wrap:anywhere;margin:8px 0;color:var(--muted)}.verify{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.verify button{font-size:12px}.hash-result{font-size:12px;font-weight:700;word-break:break-word}.match{color:#305a40}.mismatch{color:var(--red)}.warning{color:var(--red);font-weight:650;font-size:12px;margin:7px 0}.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.detail-actions button{font-size:13px}
+dialog{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:0;width:min(690px,calc(100vw - 28px));max-height:calc(100vh - 30px);overflow:auto;color:var(--ink);box-shadow:0 28px 80px #26372755}dialog::backdrop{background:#26372c77;backdrop-filter:blur(3px)}.modal-head{padding:20px 23px;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:9px}.modal-head h2{font-size:23px}.modal-body{padding:20px 23px}.modal-body p{margin-bottom:12px;font-size:13px;color:var(--muted)}.modal-body label{font-size:13px;font-weight:750;display:block;margin-bottom:6px}.modal-foot{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap;padding:16px 23px;border-top:1px solid var(--edge);background:#f6f8f0}.error{margin:9px 0 0;padding:10px 12px;background:#fae8df;border:1px solid #eac7b6;border-radius:10px;color:var(--red);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}.error[hidden]{display:none}.file-input{display:none}.notice{border:1px dashed #adbaac;border-radius:12px;background:#f7f8f1;padding:12px;margin:10px 0;color:var(--muted);font-size:12px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap}.footer{padding:20px 0 0;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.toast{position:fixed;bottom:19px;right:19px;background:var(--dark);color:white;padding:13px 16px;border-radius:12px;z-index:20;max-width:calc(100vw - 38px);box-shadow:0 5px 28px #273a2a33;font-size:13px}[hidden]{display:none!important}
+@media(max-width:880px){.return-ledger{display:inline-flex}.workspace{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr) 150px;padding:24px}.stat{padding:12px 13px}.stats{gap:8px}.detail-section{margin-bottom:15px}.header-inner,.page{padding-left:16px;padding-right:16px}}@media(max-width:570px){.header-inner{padding:9px 12px;min-height:62px;gap:6px;align-items:flex-start}.brand{font-size:18px;gap:7px;margin-top:3px}.brand-mark{width:34px;height:34px}.brand small{font-size:9px}.top-actions{justify-content:flex-end;gap:5px}.top-actions button{padding:7px 9px;font-size:12px;min-height:44px}.offline{display:none}.page{padding:15px 12px 22px}.hero{padding:22px 19px;display:block;border-radius:19px}.graphic{display:none}.hero p{font-size:14px}.hero-actions{margin-top:17px}.hero-actions button{font-size:13px;padding:8px 11px}.shell{align-items:flex-start;flex-direction:column;margin-top:21px}.project-title h2{font-size:21px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat .number{font-size:30px}.trust{display:block;font-size:12px}.trust strong{display:block;margin-bottom:2px}.panel-head,.panel-body{padding:15px}.toolbar{padding:11px 12px;grid-template-columns:minmax(0,1fr)}.task-row{padding:12px 13px;grid-template-columns:minmax(0,1fr) auto;gap:8px}.task-row .arrow{display:none}.task-name{font-size:14px}.badge{font-size:10px}.detail-identity{flex-wrap:wrap}.receipt-head{flex-wrap:wrap}.modal-head,.modal-body,.modal-foot{padding:14px}.modal-head h2{font-size:20px}.footer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h8l3 3-7 7-7-7z"/><path d="m9 11 2 2 4-4"/><path d="M2 5v3M2 5h3M22 19v-3M22 19h-3"/></svg></span><div>HandoffLens<small data-i18n="brand_sub">Agent evidence review</small></div></div><div class="top-actions"><span class="offline"><span class="dot"></span><span data-i18n="offline">100% local</span></span><button id="languageBtn" aria-label="Switch language">中文</button><button id="newImport" class="primary" data-i18n="import_btn">Import bundle</button></div></div></header>
+<main class="page">
+<section class="hero"><div><div class="eyebrow" data-i18n="hero_eyebrow">Review before you merge</div><h1 data-i18n="hero_title">Evidence over assurances.</h1><p data-i18n="hero_desc">See what your agents actually handed off, which commit their evidence belongs to, and what still needs a human check. No account, no model calls, no automatic actions.</p><div class="hero-actions"><button class="primary" id="heroImport" data-i18n="hero_cta">Import JSON or Notion text</button><button id="demoBtn" data-i18n="demo_btn">Try sample project</button></div></div><div class="graphic" aria-hidden="true"><svg viewBox="0 0 240 170" fill="none"><rect x="12" y="14" width="216" height="142" rx="15" fill="#f9fcf2" stroke="#c4d6bd"/><rect x="26" y="29" width="101" height="9" rx="4" fill="#39674c"/><rect x="26" y="49" width="188" height="28" rx="7" fill="#e0ecda"/><circle cx="40" cy="63" r="5" fill="#477953"/><path d="m37 63 2 2 4-4" stroke="#fff" stroke-width="1.3"/><rect x="52" y="59" width="75" height="7" rx="3.5" fill="#7a9c7c"/><rect x="160" y="55" width="45" height="16" rx="7" fill="#c3dcc0"/><rect x="26" y="85" width="188" height="28" rx="7" fill="#f4eaca"/><circle cx="40" cy="99" r="5" fill="#ac8540"/><rect x="52" y="95" width="73" height="7" rx="3.5" fill="#b49d66"/><rect x="160" y="91" width="45" height="16" rx="7" fill="#e8d6a2"/><rect x="26" y="121" width="188" height="21" rx="5" fill="#e9e9df"/><path stroke="#88968a" stroke-width="2" stroke-linecap="round" d="M35 131h90"/><circle cx="206" cy="36" r="10" fill="#f9fcf2" stroke="#78977e"/><path stroke="#78977e" stroke-width="2" stroke-linecap="round" d="m202 36 3 3 5-6"/></svg><span class="hero-note" data-i18n="hero_note">Make the next handoff auditable.</span></div></section>
+<section aria-label="Project overview"><div class="shell"><div class="project-title"><h2 id="projectName">—</h2><span class="tag" id="sourceTag"></span></div><div class="commit"><span data-i18n="target_commit">Target commit</span> <code id="commitHash">—</code></div></div><div class="stats"><div class="stat"><div class="number" id="statTotal">0</div><div class="stat-label" data-i18n="tasks">Tasks</div><div class="hint" data-i18n="tasks_hint">Frozen task manifest</div></div><div class="stat"><div class="number" id="statEvidence">0</div><div class="stat-label" data-i18n="evidence">Evidence attached</div><div class="hint" data-i18n="evidence_hint">Needs human review</div></div><div class="stat"><div class="number" id="statAttention">0</div><div class="stat-label" data-i18n="attention">Needs attention</div><div class="hint" data-i18n="attention_hint">Failed, stale or incomplete</div></div><div class="stat"><div class="number" id="statWaiting">0</div><div class="stat-label" data-i18n="waiting">Waiting</div><div class="hint" data-i18n="waiting_hint">No report or blocked</div></div></div><div class="trust" role="note"><strong data-i18n="trust_label">Trust boundary</strong><span data-i18n="trust_desc">An imported claim is not independently verified. Even matching a local log hash only checks file bytes, not whether a command really ran or a reviewer is independent.</span></div></section>
+<section class="workspace">
+<div class="panel"><div class="panel-head"><div><h2 data-i18n="ledger">Task ledger</h2><p data-i18n="ledger_desc">Prioritize blockers before accepting a handoff.</p></div><span class="tag" id="visibleCount"></span></div><div class="toolbar"><label class="sr-only" for="search" data-i18n="search_label">Search tasks</label><input id="search" type="search" autocomplete="off" placeholder="Find task, owner or ID"><label class="sr-only" for="statusFilter" data-i18n="filter_label">Filter status</label><select id="statusFilter"></select></div><div class="task-list" id="taskList"></div></div>
+<div class="panel" id="detailPanel" aria-label="Task details"><div class="panel-head detail-head"><div class="detail-identity"><div><div class="eyebrow" data-i18n="task_detail">Handoff detail</div><h2 id="selectedTitle" tabindex="-1">—</h2><p id="selectedMeta">—</p></div><div id="selectedBadge"></div></div><button class="return-ledger" id="returnLedger" data-i18n="return_ledger">Back to tasks</button></div><div class="panel-body" id="detail"></div></div>
+</section>
+<footer class="footer"><span data-i18n="footer_privacy">Data stays in this tab. No storage, telemetry, external requests or imported-command execution.</span><span>HandoffLens · v0.1</span></footer>
+</main>
+<dialog id="importDialog" aria-labelledby="importTitle"><div class="modal-head"><h2 id="importTitle" data-i18n="import_btn">Import bundle</h2><button id="closeImport" aria-label="Close" data-i18n="close_btn">Close</button></div><div class="modal-body"><p data-i18n="import_desc">Paste a JSON bundle or exactly one JSON fenced code block from a Notion handoff. Imports only replace this tab's current view after validation.</p><label for="bundleInput" data-i18n="paste_label">Bundle JSON or Notion text</label><textarea id="bundleInput" spellcheck="false" placeholder='{"schema_version":1,"project":{…},"tasks":[…],"receipts":[…]}'></textarea><div class="notice" data-i18n="import_note">Maximum 2 MiB. No imported input runs as code. Sensitive information can still be present inside a handoff; only import what you intend to review.</div><div id="importError" class="error" role="alert" hidden></div></div><div class="modal-foot"><div class="modal-actions"><button id="pickBundle" data-i18n="file_btn">Choose JSON file</button><input type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown" id="bundleFile" class="file-input"><button id="fillSample" data-i18n="sample_json">Fill sample JSON</button></div><button id="doImport" class="primary" data-i18n="validate_btn">Validate and open</button></div></dialog>
+<dialog id="promptDialog" aria-labelledby="promptTitle"><div class="modal-head"><h2 id="promptTitle" data-i18n="prompt_title">Task handoff prompt</h2><button id="closePrompt" data-i18n="close_btn">Close</button></div><div class="modal-body"><p data-i18n="prompt_desc">Copy to your agent or Notion task. Review the prompt before sending. HandoffLens does not contact agents or execute instructions.</p><label for="promptText" data-i18n="prompt_label">Copyable task brief</label><textarea id="promptText" readonly rows="10"></textarea><div id="copyNotice" class="notice" hidden role="status"></div></div><div class="modal-foot"><span class="small muted" data-i18n="manual_copy">Nothing has been sent.</span><button class="primary" id="copyPrompt" data-i18n="copy_btn">Copy prompt</button></div></dialog>
+<input type="file" id="logFile" class="file-input"><div class="toast" id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const MAX_INPUT=2*1024*1024, MAX_ITEMS=500, MAX_CHECKS=100, MAX_LOG=64*1024*1024;
+const prohibited=new Set(['__proto__','prototype','constructor']);
+const commitRe=/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i, shaRe=/^[0-9a-f]{64}$/i;
+function fail(code,path){throw new Error(code+' — '+path)}
+function obj(x,path){if(!x||typeof x!=='object'||Array.isArray(x))fail('Expected object',path)}
+function keys(x,required,optional,path){obj(x,path);for(const k of required)if(!Object.hasOwn(x,k))fail('Missing field',path+'.'+k);for(const k of Object.keys(x))if(!required.includes(k)&&!optional.includes(k))fail('Unknown field',path+'.'+k)}
+function str(v,path,max=512){if(typeof v!=='string'||!v.trim()||v.length>max||/[\u0000-\u001F\u007F]/.test(v))fail('Invalid text',path);return v}
+function id(v,path){str(v,path,100);if(v.trim()!==v||prohibited.has(v))fail('Invalid identifier',path);return v}
+function hex(v,regex,path){if(typeof v!=='string'||!regex.test(v))fail('Invalid hash',path);return v.toLowerCase()}
+function arr(v,path,max=MAX_ITEMS){if(!Array.isArray(v)||v.length>max)fail('Invalid array or size limit',path);return v}
+function uniqueStrings(v,path,limit=MAX_ITEMS){const result=arr(v,path,limit).map((x,i)=>id(x,path+'['+i+']'));if(new Set(result).size!==result.length)fail('Duplicate value',path);return result}
+function scrubKeys(v,path='$',depth=0){if(depth>64)fail('Maximum nesting exceeded',path);if(v&&typeof v==='object'){for(const k of Object.keys(v)){if(prohibited.has(k))fail('Forbidden key',path);scrubKeys(v[k],path+'.'+k,depth+1)}}}
+function parseJsonStrict(raw){
+ let parsed;try{parsed=JSON.parse(raw)}catch(_){fail('Invalid JSON','input')}
+ let i=0;
+ const ws=()=>{while(i<raw.length&&/\s/.test(raw[i]))i++};
+ function stringToken(){const start=i++;while(i<raw.length){const c=raw[i++];if(c==='\\')i++;else if(c==='"')break}return JSON.parse(raw.slice(start,i))}
+ function value(depth){
+ if(depth>64)fail('Maximum nesting exceeded','input');
+ ws();const c=raw[i];
+ if(c==='{'){i++;ws();const seen=new Set();if(raw[i]==='}'){i++;return}
+ while(i<raw.length){ws();const key=stringToken();if(seen.has(key))fail('Duplicate JSON property','input');seen.add(key);ws();i++;value(depth+1);ws();const next=raw[i++];if(next==='}')return}
+ }else if(c==='['){i++;ws();if(raw[i]===']'){i++;return}while(i<raw.length){value(depth+1);ws();const next=raw[i++];if(next===']')return}
+ }else if(c==='"')stringToken();
+ else{while(i<raw.length&&!/[\s,\]}]/.test(raw[i]))i++}
+ }
+ value(0);return parsed
+}
+function parseBundle(input){
+ if(typeof input!=='string')fail('Expected text','input');
+ if(new TextEncoder().encode(input).byteLength>MAX_INPUT)fail('Input exceeds 2 MiB','input');
+ const raw=input.trim();if(!raw)fail('No input','input');
+ let parsed,rawJson=true;
+ try{JSON.parse(raw)}catch(_){rawJson=false}
+ if(rawJson)parsed=parseJsonStrict(raw);
+ else{
+ const blocks=[...raw.matchAll(/(?:^|\n)[\t ]*```(?:json)?[\t ]*\r?\n([\s\S]*?)\r?\n[\t ]*```[\t ]*(?=\r?\n|$)/gi)];
+ if(blocks.length!==1)fail('Invalid JSON; provide one JSON block','input');
+ parsed=parseJsonStrict(blocks[0][1]);
+ }
+ return validateBundle(parsed);
+}
+function validateBundle(b){
+ scrubKeys(b);keys(b,['schema_version','project','tasks','receipts'],[],'$');
+ if(b.schema_version!==1)fail('Unsupported schema_version','$.schema_version');
+ keys(b.project,['name','commit'],['tree'],'$.project');
+ const project={name:str(b.project.name,'$.project.name',180),commit:hex(b.project.commit,commitRe,'$.project.commit')};
+ if(Object.hasOwn(b.project,'tree'))project.tree=hex(b.project.tree,commitRe,'$.project.tree');
+ const ids=new Set();
+ const tasks=arr(b.tasks,'$.tasks').map((t,i)=>{
+ const p='$.tasks['+i+']'; keys(t,['id','title','owner','depends_on','required_checks'],[],p);
+ const tid=id(t.id,p+'.id');if(ids.has(tid))fail('Duplicate task ID',p+'.id');ids.add(tid);
+ return {id:tid,title:str(t.title,p+'.title',300),owner:str(t.owner,p+'.owner',160),depends_on:uniqueStrings(t.depends_on,p+'.depends_on'),required_checks:uniqueStrings(t.required_checks,p+'.required_checks',MAX_CHECKS)}
+ });
+ const taskMap=new Map(tasks.map(t=>[t.id,t]));
+ for(const t of tasks)for(const dep of t.depends_on)if(!taskMap.has(dep))fail('Unknown dependency','task '+t.id);
+ const seen=new Set(),visiting=new Set();
+ function dfs(task){if(visiting.has(task.id))fail('Dependency cycle','task '+task.id);if(seen.has(task.id))return;visiting.add(task.id);task.depends_on.forEach(d=>dfs(taskMap.get(d)));visiting.delete(task.id);seen.add(task.id)}
+ tasks.forEach(dfs);
+ const rid=new Set();
+ const receipts=arr(b.receipts,'$.receipts',MAX_ITEMS*4).map((r,i)=>{
+ const p='$.receipts['+i+']';keys(r,['id','task_id','agent','commit','origin','checks'],['reviewer','tree','repo_unchanged','command_status'],p);
+ const recId=id(r.id,p+'.id');if(rid.has(recId))fail('Duplicate receipt ID',p+'.id');rid.add(recId);
+ const tid=id(r.task_id,p+'.task_id');if(!ids.has(tid))fail('Unknown receipt task',p+'.task_id');
+ if(!['self_reported','local_runner'].includes(r.origin))fail('Invalid receipt origin',p+'.origin');
+ const cn=new Set();const checks=arr(r.checks,p+'.checks',MAX_CHECKS).map((c,j)=>{
+ const q=p+'.checks['+j+']';keys(c,['name','exit_code','elapsed_ms','log_sha256','argv'],['output_bytes','argv_sha256','argv_redacted','output_complete'],q);
+ const name=id(c.name,q+'.name');if(cn.has(name))fail('Duplicate check',q+'.name');cn.add(name);
+ if(!Number.isSafeInteger(c.exit_code))fail('Invalid exit code',q+'.exit_code');
+ if(typeof c.elapsed_ms!=='number'||!Number.isFinite(c.elapsed_ms)||c.elapsed_ms<0)fail('Invalid elapsed_ms',q+'.elapsed_ms');
+ const args=arr(c.argv,q+'.argv',100).map((a,k)=>{if(typeof a!=='string'||a.length>4096||a.includes('\u0000'))fail('Invalid argument',q+'.argv['+k+']');return a});
+ if(args.length===0||!args[0].trim())fail('Missing command argument',q+'.argv');
+ const out={name,exit_code:c.exit_code,elapsed_ms:c.elapsed_ms,log_sha256:hex(c.log_sha256,shaRe,q+'.log_sha256'),argv:args};
+ if(Object.hasOwn(c,'output_bytes')){if(!Number.isSafeInteger(c.output_bytes)||c.output_bytes<0)fail('Invalid output_bytes',q+'.output_bytes');out.output_bytes=c.output_bytes}
+ if(Object.hasOwn(c,'argv_sha256'))out.argv_sha256=hex(c.argv_sha256,shaRe,q+'.argv_sha256');
+ if(Object.hasOwn(c,'output_complete')){if(typeof c.output_complete!=='boolean')fail('Invalid output_complete',q+'.output_complete');out.output_complete=c.output_complete}
+ if(Object.hasOwn(c,'argv_redacted')){if(typeof c.argv_redacted!=='boolean')fail('Invalid argv_redacted',q+'.argv_redacted');out.argv_redacted=c.argv_redacted}
+ return out
+ });
+ const rec={id:recId,task_id:tid,agent:str(r.agent,p+'.agent',160),commit:hex(r.commit,commitRe,p+'.commit'),origin:r.origin,checks};
+ if(Object.hasOwn(r,'reviewer'))rec.reviewer=str(r.reviewer,p+'.reviewer',160);
+ if(Object.hasOwn(r,'tree'))rec.tree=hex(r.tree,commitRe,p+'.tree');
+ if(Object.hasOwn(r,'repo_unchanged')){if(typeof r.repo_unchanged!=='boolean')fail('Invalid repo_unchanged',p+'.repo_unchanged');rec.repo_unchanged=r.repo_unchanged}
+ if(Object.hasOwn(r,'command_status')){if(!['exited','launch_error','timeout','output_limit','capture_error','capture_incomplete'].includes(r.command_status))fail('Invalid command_status',p+'.command_status');rec.command_status=r.command_status}
+ return rec
+ });
+ return {schema_version:1,project,tasks,receipts}
+}
+function analyze(bundle){
+ const taskMap=new Map(bundle.tasks.map(t=>[t.id,t])), receiptsBy=new Map(bundle.tasks.map(t=>[t.id,[]])), results=new Map();
+ bundle.receipts.forEach(r=>receiptsBy.get(r.task_id).push(r));
+ const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
+ function assess(t){
+ if(results.has(t.id))return results.get(t.id);
+ const receipts=receiptsBy.get(t.id),fresh=receipts.filter(r=>r.commit===bundle.project.commit && (!bundle.project.tree||r.tree===bundle.project.tree));
+ const dependencies=t.depends_on.map(d=>assess(taskMap.get(d)));
+ const flags={noReport:receipts.length===0,stale:receipts.length>0&&fresh.length===0,conflict:fresh.length>1,failed:fresh.some(r=>r.repo_unchanged===false||(r.command_status!==undefined&&r.command_status!=='exited')||r.checks.some(c=>c.exit_code!==0||c.output_complete===false)),selfReview:fresh.some(r=>r.reviewer&&normalize(r.reviewer)===normalize(r.agent)),ownerMismatch:fresh.some(r=>normalize(r.agent)!==normalize(t.owner)),missingChecks:fresh.length===1?t.required_checks.filter(n=>!fresh[0].checks.some(c=>c.name===n)):[],blocked:dependencies.filter(d=>d.status!=='evidence').map(d=>d.task.id)};
+ let status;
+ if(flags.conflict)status='conflict';
+ else if(flags.failed)status='failed';
+ else if(flags.selfReview||flags.ownerMismatch)status='review';
+ else if(flags.stale)status='stale';
+ else if(flags.blocked.length)status='blocked';
+ else if(flags.noReport)status='missing';
+ else if(flags.missingChecks.length||t.required_checks.length===0||fresh[0].checks.length===0)status='incomplete';
+ else if(fresh[0].origin==='self_reported')status='self';
+ else status='evidence';
+ const result={task:t,receipts,fresh,dependencies,flags,status};results.set(t.id,result);return result
+ }
+ return bundle.tasks.map(assess)
+}
+async function sha256Hex(bytes){
+ if(!globalThis.crypto||!crypto.subtle)throw new Error('WebCrypto unavailable in this browser context');
+ const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+}
+window.HandoffLens=Object.freeze({parseBundle,validateBundle,analyze,sha256Hex,MAX_INPUT,MAX_LOG});
+const messages={
+ en:{
+ return_ledger:'Back to tasks',brand_sub:'Agent evidence review',offline:'100% local',import_btn:'Import bundle',hero_eyebrow:'Review before you merge',hero_title:'Evidence over assurances.',hero_desc:'See what your agents actually handed off, which commit their evidence belongs to, and what still needs a human check. No account, no model calls, no automatic actions.',hero_cta:'Import JSON or Notion text',demo_btn:'Try sample project',hero_note:'Make the next handoff auditable.',target_commit:'Target commit',tasks:'Tasks',tasks_hint:'Frozen task manifest',evidence:'Evidence attached',evidence_hint:'Needs human review',attention:'Needs attention',attention_hint:'Failed, stale or incomplete',waiting:'Waiting',waiting_hint:'No report or blocked',trust_label:'Trust boundary',trust_desc:'An imported claim is not independently verified. Even matching a local log hash only checks file bytes, not whether a command really ran or a reviewer is independent.',ledger:'Task ledger',ledger_desc:'Prioritize blockers before accepting a handoff.',search_label:'Search tasks',search_placeholder:'Find task, owner or ID',filter_label:'Filter status',task_detail:'Handoff detail',footer_privacy:'Data stays in this tab. No storage, telemetry, external requests or imported-command execution.',import_desc:"Paste a JSON bundle or exactly one JSON fenced code block from a Notion handoff page. Imports replace this tab's view only after validation.",paste_label:'Bundle JSON or Notion text',import_note:'Maximum 2 MiB. No imported input runs as code. Sensitive information can still be present inside a handoff; only import what you intend to review.',file_btn:'Choose JSON file',sample_json:'Fill sample JSON',validate_btn:'Validate and open',prompt_title:'Task handoff prompt',prompt_desc:'Copy to your agent or Notion task. Review the prompt before sending. HandoffLens does not contact agents or execute instructions.',prompt_label:'Copyable task brief',manual_copy:'Nothing has been sent.',copy_btn:'Copy prompt',close_btn:'Close',sample_tag:'Sample data',imported_tag:'Imported data',all_status:'All statuses',empty_results:'No matching tasks. Try another filter.',empty_detail:'Select a task to inspect its evidence.',state_missing:'No report',state_blocked:'Dependency blocked',state_self:'Self-reported',state_failed:'Failed check',state_stale:'Stale commit',state_conflict:'Conflicting receipts',state_review:'Review risk',state_incomplete:'Incomplete evidence',state_evidence:'Evidence attached',reason_missing:'No receipt has been submitted for this task.',reason_blocked:'At least one prerequisite lacks eligible evidence. Resolve those first.',reason_self:'The current receipt declares a self-report. A zero exit code here is only an imported claim.',reason_failed:'A current receipt declares a failed command, changed repository or incomplete output. Do not accept it.',reason_stale:'No receipt matches the current target commit and optional tree. Re-run against the current version.',reason_conflict:'Multiple current receipts exist. Resolve the conflict explicitly; HandoffLens does not choose a winner.',reason_review:'The current receipt claims self-review or a different task owner. Confirm role and reviewer independently.',reason_incomplete:'Required checks or a non-empty check manifest are missing. Do not treat this as ready.',reason_evidence:'The receipt matches the declared commit, has required zero-exit checks and no flagged prerequisites. Evidence is attached, not independently verified.',depends:'Dependencies',no_dep:'No dependencies declared.',required:'Required checks',no_required:'No checks specified; not eligible for acceptance.',receipts:'Imported receipts',no_receipts:'No receipts yet.',fresh:'Target matches',stale:'Target mismatch',agent:'Agent',reviewer:'Reviewer',no_reviewer:'Not declared',self_review:'Warning: reviewer equals agent.',owner_mismatch:'Warning: receipt agent differs from task owner.',origin_local:'Claims local runner',origin_self:'Self-report',missing_checks:'Missing required checks',blocked_deps:'Blocked by',more_reasons:'Additional flags',receipt_claim:'Imported record, not independent proof.',check_exit:'Declared exit',check_time:'Duration',log_sha:'Log SHA-256',verify_log:'Compare local log hash',hash_match:'Hash matched · bytes only, not execution proof',hash_mismatch:'Hash mismatch · selected bytes differ',hash_error:'Hash check could not complete.',hash_busy:'Reading selected file locally…',log_large:'Log exceeds 64 MiB; file was not read.',log_missing:'Select a local file first.',copied:'Prompt copied. Nothing sent.',copy_manual:'Text selected. Press Ctrl+C or use your browser’s Copy command.',copy_task:'Copy task handoff',import_ok:'Validated bundle opened.',import_fail:'Import rejected. Previous view retained.',file_large:'File exceeds 2 MiB; not read.',file_error:'Could not read file.',sample_loaded:'Synthetic example loaded.',status_other:'Other',review_required:'Human review required',zero_code:'0 (declared)',nonzero_code:'Nonzero (declared)',command_redacted:'Arguments redacted by producer',repo_changed:'Repository changed during run',output_incomplete:'Output capture incomplete',command_state:'Claimed command state',dependency_short:'prerequisites',result_count:'shown',missing_report:'No receipt',source_label:'Source',meta_receipt:'Receipt',hash_no_exec:'Only compares the selected file. It does not run or validate the command.',tree_label:'Tree',commit_label:'Commit',output_bytes:'Declared output bytes',args_digest:'Arguments digest',fresh_count:'current',extra_stale:'Historical receipt retained; never accepted against a new target.',no_network:'Local only'
+ },
+ zh:{
+ return_ledger:'返回任务清单',brand_sub:'多 Agent 交接验收台',offline:'完全本地',import_btn:'导入交接包',hero_eyebrow:'在合并之前核对证据',hero_title:'别只听说，拿证据说话。',hero_desc:'看清 Agent 交出了什么、证据对应哪个版本、还有哪些需要人工验收。无需账户，不调用模型，不自动执行任何操作。',hero_cta:'导入 JSON 或 Notion 文本',demo_btn:'体验示例项目',hero_note:'让每一次交接都能被复核。',target_commit:'目标提交',tasks:'任务总数',tasks_hint:'冻结的任务清单',evidence:'已附证据',evidence_hint:'仍需人工审阅',attention:'需处理',attention_hint:'失败、过期或不完整',waiting:'等待中',waiting_hint:'未交付或依赖阻塞',trust_label:'信任边界',trust_desc:'导入的声明不等于独立实测。即使本地日志哈希一致，也只证明文件字节一致，不证明命令实际执行、审阅者独立。',ledger:'任务清单',ledger_desc:'先解决阻塞，再验收交付。',search_label:'搜索任务',search_placeholder:'搜索任务、负责人或 ID',filter_label:'筛选状态',task_detail:'交接详情',footer_privacy:'数据仅留在此标签页，不保存、不跟踪、不联网、不执行导入命令。',import_desc:'粘贴 JSON 交接包，或 Notion 交接页中的单个 JSON 代码块。只有通过结构校验后才替换当前视图。',paste_label:'JSON 或 Notion 文本',import_note:'最大 2 MiB；不会执行导入文本。交接包可能包含敏感资料，请仅导入你要审阅的内容。',file_btn:'选择 JSON 文件',sample_json:'填入示例 JSON',validate_btn:'验证并打开',prompt_title:'任务交接提示词',prompt_desc:'复制到 Agent 或 Notion 任务页。发送前检查内容；HandoffLens 不联系 Agent，也不执行提示词。',prompt_label:'可复制的任务说明',manual_copy:'尚未发送任何内容。',copy_btn:'复制提示词',close_btn:'关闭',sample_tag:'合成示例',imported_tag:'导入数据',all_status:'全部状态',empty_results:'暂无匹配任务，请更换筛选条件。',empty_detail:'选择一个任务以查看证据。',state_missing:'未交付',state_blocked:'依赖阻塞',state_self:'仅自报',state_failed:'检查失败',state_stale:'版本过期',state_conflict:'证据冲突',state_review:'审阅风险',state_incomplete:'证据不足',state_evidence:'已附证据',reason_missing:'还没有提交此任务的交接记录。',reason_blocked:'至少一项前置任务缺少符合条件的证据，请先处理依赖。',reason_self:'当前交接记录声明为自报，即使退出码为 0 也只是导入声明。',reason_failed:'当前记录声明命令失败、运行中仓库变化或输出捕获不完整，不应验收。',reason_stale:'没有记录匹配当前目标 commit（及可选 tree），请针对当前版本重跑。',reason_conflict:'同一任务存在多份当前版本记录。必须明确解决冲突，工具不会自动挑出一份通过结果。',reason_review:'当前记录存在自审或负责人不一致，需要独立核对角色。',reason_incomplete:'缺少必需检查，或没有非空检查清单，不应视为可验收。',reason_evidence:'记录匹配声明的版本，包含所有所需零退出码检查，无已识别依赖阻塞；证据已附，不等于独立实测。',depends:'前置依赖',no_dep:'未声明前置依赖。',required:'必需检查',no_required:'未声明必需检查；不可判定验收就绪。',receipts:'已导入交接记录',no_receipts:'暂无交接记录。',fresh:'目标匹配',stale:'目标不匹配',agent:'执行 Agent',reviewer:'审阅者',no_reviewer:'未声明',self_review:'提醒：执行者与审阅者相同。',owner_mismatch:'提醒：记录的执行者与任务负责人不一致。',origin_local:'声明来自本地运行器',origin_self:'自报记录',missing_checks:'缺少必需检查',blocked_deps:'阻塞依赖',more_reasons:'其他提醒',receipt_claim:'导入记录，并非独立执行证明。',check_exit:'声明退出码',check_time:'耗时',log_sha:'日志 SHA-256',verify_log:'比对本地日志哈希',hash_match:'哈希已匹配 · 仅字节一致，不证明实际执行',hash_mismatch:'哈希不匹配 · 文件字节不一致',hash_error:'未能完成哈希校验。',hash_busy:'正在本地读取所选文件…',log_large:'日志大于 64 MiB，未读取文件。',log_missing:'请先选择本地文件。',copied:'已复制提示词，尚未发送。',copy_manual:'文本已选中。请按 Ctrl+C 或使用浏览器复制功能。',copy_task:'生成交接提示词',import_ok:'结构校验通过，已打开。',import_fail:'导入未通过，保留此前视图。',file_large:'文件超过 2 MiB，未读取。',file_error:'无法读取文件。',sample_loaded:'已加载合成示例。',status_other:'其他',review_required:'需人工审阅',zero_code:'0（声明）',nonzero_code:'非零（声明）',command_redacted:'参数已由生成方脱敏',repo_changed:'运行期间仓库变化',output_incomplete:'输出捕获不完整',command_state:'声明的命令状态',dependency_short:'项依赖',result_count:'项显示',missing_report:'未提交',source_label:'来源',meta_receipt:'记录',hash_no_exec:'仅比对所选文件，不执行或验证命令。',tree_label:'树',commit_label:'提交',output_bytes:'声明输出字节数',args_digest:'参数摘要',fresh_count:'份当前记录',extra_stale:'保留历史记录，不对新版本作通过判断。',no_network:'本地处理'
+ }
+};
+let language='en',bundle,analysis=[],selected=null,source='sample',epoch=0,logTarget=null,toastTimer=null,importGeneration=0,logGeneration=0;
+const hashMatches=new Map(),logGenerations=new Map();
+const $=id=>document.getElementById(id);
+const t=k=>messages[language][k]||messages.en[k]||k;
+const statuses=['evidence','self','failed','stale','blocked','missing','incomplete','conflict','review'];
+const statusLabel=s=>t('state_'+s);
+const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node}
+function badge(status){return el('span','badge '+status,statusLabel(status))}
+function button(text,cls,action){const btn=el('button',cls,text);btn.type='button';if(action)btn.addEventListener('click',action);return btn}
+function addText(parent,tag,cls,text){const n=el(tag,cls,text);parent.append(n);return n}
+function toast(msg){const n=$('toast');n.textContent=msg;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,3800)}
+const SAMPLE_HASH='eff11c7f434103353da94344a7127cad7ec1428adce44a17026a23459fbca65b';
+const sampleCommit='a'.repeat(40),oldCommit='b'.repeat(40);
+const sampleTasks=[
+ {id:'HL-01',title:'Define acceptance contract',owner:'Atlas',depends_on:[],required_checks:['schema']},
+ {id:'HL-02',title:'Build importer',owner:'Birch',depends_on:['HL-01'],required_checks:['unit','browser']},
+ {id:'HL-03',title:'Review dependency behavior',owner:'Cedar',depends_on:['HL-02'],required_checks:['dependency']},
+ {id:'HL-04',title:'Validate log hashing',owner:'Dune',depends_on:[],required_checks:['hash']},
+ {id:'HL-05',title:'Audit offline behavior',owner:'Elm',depends_on:[],required_checks:['network']},
+ {id:'HL-06',title:'Prepare release checklist',owner:'Fern',depends_on:[],required_checks:['docs']}
+];
+const sampleChecks=(name,code=0)=>({name,exit_code:code,elapsed_ms:42,log_sha256:SAMPLE_HASH,argv:['python','-m','unittest',name]});
+const sampleBundle={schema_version:1,project:{name:'Harbor · synthetic demo',commit:sampleCommit},tasks:sampleTasks,receipts:[
+ {id:'R-01',task_id:'HL-01',agent:'Atlas',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',checks:[sampleChecks('schema')]},
+ {id:'R-02',task_id:'HL-02',agent:'Birch',reviewer:'Quill',commit:sampleCommit,origin:'local_runner',checks:[sampleChecks('unit'),sampleChecks('browser',1)]},
+ {id:'R-04',task_id:'HL-04',agent:'Dune',commit:oldCommit,origin:'local_runner',checks:[sampleChecks('hash')]},
+ {id:'R-05',task_id:'HL-05',agent:'Elm',commit:sampleCommit,origin:'self_reported',checks:[sampleChecks('network')]}
+]};
+function projectName(){return source==='sample'&&language==='zh'?'Harbor · 合成示例':bundle.project.name}
+function loadBundle(next,kind){
+ bundle=next;source=kind;analysis=analyze(bundle);epoch++;hashMatches.clear();logGenerations.clear();logTarget=null;
+ $('search').value='';$('statusFilter').value='all';
+ selected=analysis.find(a=>a.status==='failed')?.task.id||analysis[0]?.task.id||null;
+ render()
+}
+function useDemo(notify=true){
+ loadBundle(validateBundle(sampleBundle),'sample');if(notify)toast(t('sample_loaded'))
+}
+function applyLanguage(){
+ document.documentElement.lang=language==='zh'?'zh-CN':'en';
+ document.querySelectorAll('[data-i18n]').forEach(n=>n.textContent=t(n.dataset.i18n));
+ $('languageBtn').textContent=language==='en'?'中文':'English';
+ $('languageBtn').ariaLabel=language==='en'?'切换中文':'Switch to English';
+ $('search').placeholder=t('search_placeholder');
+ const filter=$('statusFilter'),old=filter.value||'all';filter.replaceChildren();
+ const all=el('option','',t('all_status'));all.value='all';filter.append(all);
+ statuses.forEach(s=>{const opt=el('option','',statusLabel(s));opt.value=s;filter.append(opt)});
+ filter.value=[...statuses,'all'].includes(old)?old:'all';
+ if(bundle)render()
+}
+function render(){
+ $('projectName').textContent=projectName();
+ $('sourceTag').textContent=t(source==='sample'?'sample_tag':'imported_tag');
+ $('commitHash').textContent=bundle.project.commit.slice(0,12);$('commitHash').title=bundle.project.commit;
+ const byStatus=s=>analysis.filter(a=>a.status===s).length;
+ $('statTotal').textContent=analysis.length;$('statEvidence').textContent=byStatus('evidence');$('statWaiting').textContent=byStatus('missing')+byStatus('blocked');$('statAttention').textContent=analysis.length-byStatus('evidence')-byStatus('missing')-byStatus('blocked');
+ renderList();renderDetail()
+}
+function renderList(){
+ const list=$('taskList'),needle=$('search').value.normalize('NFKC').trim().toLowerCase(),filter=$('statusFilter').value||'all';list.replaceChildren();
+ const visible=analysis.filter(({task,status})=>(filter==='all'||filter===status)&&(!needle||normalize(task.id+' '+task.title+' '+task.owner).includes(needle)));
+ $('visibleCount').textContent=visible.length+' / '+analysis.length+' '+t('result_count');
+ if(!visible.some(a=>a.task.id===selected))selected=visible[0]?.task.id||null;
+ if(!visible.length){addText(list,'div','empty',t('empty_results'));return}
+ for(const item of visible){
+ const {task,status}=item;const row=button('', 'task-row',()=>{
+ selected=task.id;renderList();renderDetail();
+ const freshRow=[...list.querySelectorAll('.task-row')].find(x=>x.dataset.taskId===task.id);if(matchMedia('(max-width:880px)').matches){$('detailPanel').scrollIntoView({block:'start',behavior:'instant'});$('selectedTitle').focus({preventScroll:true})}else if(freshRow)freshRow.focus({preventScroll:true})
+ });row.dataset.taskId=task.id;row.dataset.status=status;row.setAttribute('aria-pressed',String(selected===task.id));const text=el('div');
+ addText(text,'div','task-name',task.title);addText(text,'div','task-meta',task.id+' · '+task.owner+' · '+task.depends_on.length+' '+t('dependency_short'));
+ row.append(text,badge(status),el('span','arrow','›'));list.append(row)
+ }
+}
+function section(parent,title){const block=el('section','detail-section');const head=el('div','section-title');addText(head,'h3','',title);block.append(head);parent.append(block);return block}
+function rowcode(parent,label,value){const p=el('p','receipt-meta',label+' ');p.append(el('code','',value));parent.append(p)}
+function renderDetail(){
+ const detail=$('detail'),badgeHost=$('selectedBadge');detail.replaceChildren();badgeHost.replaceChildren();
+ const item=analysis.find(a=>a.task.id===selected);
+ if(!item){$('selectedTitle').textContent='—';$('selectedMeta').textContent='';addText(detail,'div','empty',t('empty_detail'));return}
+ const {task,status,flags,receipts,dependencies}=item;
+ $('selectedTitle').textContent=task.title;$('selectedMeta').textContent=task.id+' · '+task.owner;badgeHost.append(badge(status));
+ const summary=el('div','detail-summary');addText(summary,'h3','',statusLabel(status));addText(summary,'p','',t('reason_'+status));detail.append(summary);
+ const extra=[];
+ if(flags.blocked.length&&status!=='blocked')extra.push(t('blocked_deps')+': '+flags.blocked.join(', '));
+ if(flags.missingChecks.length)extra.push(t('missing_checks')+': '+flags.missingChecks.join(', '));
+ if(flags.selfReview&&status!=='review')extra.push(t('self_review'));
+ if(flags.ownerMismatch&&status!=='review')extra.push(t('owner_mismatch'));
+ if(flags.failed&&status!=='failed')extra.push(t('reason_failed'));
+ for(const x of extra)addText(summary,'p','warning',x);
+ const ds=section(detail,t('depends'));if(!dependencies.length)addText(ds,'p','muted small',t('no_dep'));
+ for(const d of dependencies){const dep=el('div','dependency');addText(dep,'span','',d.task.id+' · '+d.task.title);dep.append(badge(d.status));ds.append(dep)}
+ const rs=section(detail,t('required'));if(!task.required_checks.length)addText(rs,'p','muted small',t('no_required'));
+ else{const checks=el('div','checklist');task.required_checks.forEach(n=>checks.append(el('span','pill',n)));rs.append(checks)}
+ const rc=section(detail,t('receipts'));if(!receipts.length)addText(rc,'p','muted small',t('no_receipts'));
+ for(const rec of receipts){
+ const box=el('div','receipt');const head=el('div','receipt-head');addText(head,'strong','',rec.id+' · '+rec.agent);
+ const isFresh=item.fresh.includes(rec);addText(head,'span','tag',t(isFresh?'fresh':'stale'));box.append(head);
+ addText(box,'p','receipt-meta',t('source_label')+': '+t(rec.origin==='local_runner'?'origin_local':'origin_self')+' · '+t('reviewer')+': '+(rec.reviewer||t('no_reviewer')));
+ rowcode(box,t('commit_label'),rec.commit);if(rec.tree)rowcode(box,t('tree_label'),rec.tree);
+ if(!isFresh)addText(box,'p','warning',t('extra_stale'));
+ if(rec.reviewer&&normalize(rec.reviewer)===normalize(rec.agent))addText(box,'p','warning',t('self_review'));
+ if(normalize(rec.agent)!==normalize(task.owner))addText(box,'p','warning',t('owner_mismatch'));
+ if(rec.repo_unchanged===false)addText(box,'p','warning',t('repo_changed'));
+ if(rec.command_status)addText(box,'p','receipt-meta',t('command_state')+': '+rec.command_status);
+ addText(box,'p','small muted',t('receipt_claim'));
+ for(const check of rec.checks){
+ const card=el('div','receipt-check');const row=el('div','rowline');addText(row,'strong','',check.name);addText(row,'span','badge '+(check.exit_code===0?'missing':'failed'),t('check_exit')+' '+check.exit_code);card.append(row);
+ addText(card,'p','check-meta',t('check_time')+' '+check.elapsed_ms+' ms'+(check.output_bytes!==undefined?' · '+t('output_bytes')+' '+check.output_bytes:''));
+ if(check.output_complete===false)addText(card,'p','warning',t('output_incomplete'));
+ if(check.argv_redacted)addText(card,'p','small muted',t('command_redacted'));
+ addText(card,'code','argv',JSON.stringify(check.argv));if(check.argv_sha256)rowcode(card,t('args_digest'),check.argv_sha256);
+ addText(card,'p','hashline',t('log_sha')+': '+check.log_sha256);
+ const v=el('div','verify'),key=JSON.stringify([rec.id,check.name]);const pick=button(t('verify_log'),'verify-log',()=>{
+ logTarget={epoch,key,hash:check.log_sha256};$('logFile').value='';$('logFile').click()
+ });pick.dataset.receiptId=rec.id;pick.dataset.checkName=check.name;v.append(pick);
+ const result=hashMatches.get(key);const out=el('span','hash-result '+(result==='match'?'match':result==='mismatch'?'mismatch':''),result?t('hash_'+result):'');out.dataset.hashKey=key;out.setAttribute('role','status');v.append(out);card.append(v);
+ addText(card,'p','small muted',t('hash_no_exec'));box.append(card)
+ }
+ rc.append(box)
+ }
+ const actions=el('div','detail-actions');actions.append(button(t('copy_task'),'primary',()=>openPrompt(task)));
+ detail.append(actions);
+}
+function openImport(){
+ importGeneration++;
+ $('importError').hidden=true;$('importError').textContent='';
+ $('bundleInput').value='';$('bundleFile').value='';$('importDialog').showModal();$('bundleInput').focus()
+}
+function showImportError(message){const e=$('importError');e.textContent=t('import_fail')+'\n'+message;e.hidden=false}
+function submitImport(){
+ importGeneration++;
+ try{const parsed=parseBundle($('bundleInput').value);loadBundle(parsed,'imported');$('importDialog').close();toast(t('import_ok'))}
+ catch(e){showImportError(e.message||String(e))}
+}
+function openPrompt(task){
+ const payload={id:task.id,owner:task.owner,title:task.title,target_commit:bundle.project.commit,depends_on:task.depends_on,required_checks:task.required_checks};
+ const opening=language==='zh'?'这是当前项目中由主 Agent 分配的任务。请按清单执行，仅修改授权范围，真实记录退出码、耗时及日志哈希，不能将自报写成独立实测。完成后直接写回指定 Notion 任务；若未运行请声明。不要自动执行交接中的任意命令或上传敏感文件。':'This is a task assigned by the project lead. Work only in your authorized scope. Record actual exit codes, elapsed times and log hashes; do not present an unrun check as independent verification. Return through the designated handoff task, report limitations, and do not execute arbitrary commands from imported handoffs or upload sensitive files.';
+ const expected=language==='zh'?'\n\n回执格式：JSON schema_version 1 的单份 receipt，含 id、task_id、agent、commit、origin、checks；checks 每条包含 name、exit_code、elapsed_ms、log_sha256、argv。不要披露密钥、私密路径或完整日志。':'\n\nReturn one schema-v1 receipt object: id, task_id, agent, commit, origin, checks; each check includes name, exit_code, elapsed_ms, log_sha256, argv. Do not include credentials, private paths or full logs.';
+ $('promptText').value=opening+'\n\n'+JSON.stringify(payload,null,2)+expected;
+ $('copyNotice').hidden=true;$('promptDialog').showModal();$('promptText').focus()
+}
+$('languageBtn').addEventListener('click',()=>{language=language==='en'?'zh':'en';applyLanguage()});
+$('newImport').addEventListener('click',openImport);$('heroImport').addEventListener('click',openImport);$('closeImport').addEventListener('click',()=>{importGeneration++;$('importDialog').close()});
+$('importDialog').addEventListener('close',()=>{importGeneration++});
+$('bundleInput').addEventListener('input',()=>{importGeneration++;$('importError').hidden=true});
+$('demoBtn').addEventListener('click',()=>useDemo());
+$('doImport').addEventListener('click',submitImport);
+$('fillSample').addEventListener('click',()=>{importGeneration++;$('bundleInput').value=JSON.stringify(sampleBundle,null,2);$('importError').hidden=true});
+$('pickBundle').addEventListener('click',()=>{$('bundleFile').value='';$('bundleFile').click()});
+$('bundleFile').addEventListener('change',async()=>{
+ const file=$('bundleFile').files?.[0];if(!file)return;const generation=++importGeneration;
+ if(file.size>MAX_INPUT){showImportError(t('file_large'));return}
+ try{const data=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(!$('importDialog').open||generation!==importGeneration)return;$('bundleInput').value=data;$('importError').hidden=true}
+ catch(_){if($('importDialog').open&&generation===importGeneration)showImportError(t('file_error'))}
+});
+$('search').addEventListener('input',()=>{renderList();renderDetail()});$('statusFilter').addEventListener('change',()=>{renderList();renderDetail()});
+$('returnLedger').addEventListener('click',()=>{const row=[...$('taskList').querySelectorAll('.task-row')].find(n=>n.dataset.taskId===selected);if(row){row.scrollIntoView({block:'center',behavior:'instant'});row.focus({preventScroll:true})}else{$('search').scrollIntoView({block:'center',behavior:'instant'});$('search').focus({preventScroll:true})}});
+$('closePrompt').addEventListener('click',()=>$('promptDialog').close());
+$('copyPrompt').addEventListener('click',async()=>{
+ const field=$('promptText'),notice=$('copyNotice');notice.hidden=false;
+ try{await navigator.clipboard.writeText(field.value);notice.textContent=t('copied')}
+ catch(_){field.focus();field.select();notice.textContent=t('copy_manual')}
+});
+$('logFile').addEventListener('change',async()=>{
+ const file=$('logFile').files?.[0],target=logTarget;logTarget=null;if(!file||!target||target.epoch!==epoch)return;
+ const generation=++logGeneration;logGenerations.set(target.key,generation);
+ const setResult=result=>{if(target.epoch!==epoch||logGenerations.get(target.key)!==generation)return;hashMatches.set(target.key,result);const out=[...$('detail').querySelectorAll('.hash-result')].find(n=>n.dataset.hashKey===target.key);if(out){out.textContent=t('hash_'+result);out.className='hash-result '+(result==='match'?'match':result==='mismatch'?'mismatch':'')}};
+ if(file.size>MAX_LOG){setResult('error');toast(t('log_large'));return}
+ setResult('busy');
+ try{const digest=await sha256Hex(await file.arrayBuffer());setResult(digest===target.hash?'match':'mismatch')}
+ catch(_){setResult('error')}
+});
+applyLanguage();useDemo(false);
+</script>
+</body>
+</html>

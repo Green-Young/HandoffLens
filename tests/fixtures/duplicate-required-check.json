@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Synthetic QA",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "tasks": [
+    {
+      "id": "TASK-01",
+      "title": "Current claimed receipt",
+      "owner": "builder",
+      "depends_on": [],
+      "required_checks": [
+        "unit",
+        "unit"
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "id": "RCPT-01",
+      "task_id": "TASK-01",
+      "agent": "builder",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "local_runner",
+      "checks": [
+        {
+          "name": "unit",
+          "exit_code": 0,
+          "elapsed_ms": 12,
+          "log_sha256": "c326b0b4d7f231796f039b9ce5ac163ef1c18c1e116c4cfee017615981f86df5",
+          "argv": [
+            "python",
+            "-c",
+            "print('ok')"
+          ]
+        }
+      ]
+    }
+  ]
+}

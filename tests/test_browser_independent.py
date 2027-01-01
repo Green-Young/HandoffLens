@@ -1,0 +1,132 @@
+"""Optional actual browser black-box suite; requires installed Playwright + Chromium.
+No automatic browser installation or live network. Use HANDOFFLENS_CHROMIUM to point to installed browser.
+"""
+import pathlib, json, os, time, hashlib, unittest, sys
+from playwright.sync_api import sync_playwright, expect
+ROOT=pathlib.Path(__file__).parents[1]
+UI=pathlib.Path(os.environ.get("HANDOFFLENS_UI",ROOT/"index.html")).resolve()
+FIX=pathlib.Path(__file__).parent/"fixtures"
+FIXTURE=(lambda n:(FIX/(n+".json")).read_text(encoding="utf8"))
+class Browser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.p=sync_playwright().start()
+        kwargs={"headless":True}
+        if os.getenv("HANDOFFLENS_CHROMIUM"):kwargs["executable_path"]=os.environ["HANDOFFLENS_CHROMIUM"]
+        try:cls.browser=cls.p.chromium.launch(**kwargs)
+        except Exception:cls.p.stop();raise
+    @classmethod
+    def tearDownClass(cls):cls.browser.close();cls.p.stop()
+    def setUp(self):
+        self.context=self.browser.new_context(viewport={"width":1440,"height":900})
+        self.external=[];self.errors=[]
+        self.context.route("**/*",self.route)
+        self.page=self.context.new_page();self.page.on("pageerror",lambda err:self.errors.append(str(err)))
+        self.page.goto(UI.as_uri(),wait_until="load")
+        expect(self.page.locator("#statTotal")).not_to_have_text("0")
+    def route(self,route):
+        url=route.request.url
+        if url.startswith("http:") or url.startswith("https:"):
+            self.external.append(url);route.abort()
+        else:route.continue_()
+    def tearDown(self):
+        try:
+            self.assertEqual(self.external,[],"External network requests detected")
+            self.assertEqual(self.errors,[],"Unexpected JS exceptions")
+        finally:self.context.close()
+    def open_import(self):
+        self.page.locator("#newImport").click()
+        expect(self.page.locator("#bundleInput")).to_be_visible()
+    def load(self,text,valid=True):
+        self.open_import();self.page.locator("#bundleInput").fill(text)
+        self.page.locator("#doImport").click()
+        if valid:expect(self.page.locator("#importDialog")).not_to_be_visible()
+        else:expect(self.page.locator("#importError")).to_be_visible()
+    def row(self,task):
+        return self.page.locator(f'.task-row[data-task-id="{task}"]')
+    def status(self,task,status):
+        expect(self.row(task)).to_have_attribute("data-status",status)
+    def test_01_sample_first_use(self):
+        start=time.monotonic()
+        expect(self.page.locator("#sourceTag")).to_contain_text("Sample")
+        expect(self.page.locator("#taskList .task-row")).to_have_count(6)
+        expect(self.page.locator("#selectedBadge")).to_contain_text("Failed")
+        self.assertLess(time.monotonic()-start,30)
+    def test_02_actual_mixed_import(self):
+        self.load(FIXTURE("mixed"))
+        expect(self.page.locator("#projectName")).to_have_text("Synthetic QA")
+        expect(self.page.locator("#taskList .task-row")).to_have_count(8)
+        expected={"SELF":"self","STALE":"stale","FAIL":"failed","MISSING":"incomplete","BLOCK":"blocked","CLEAN":"evidence","UNREVIEWED":"missing","SELFREVIEW":"review"}
+        for t,s in expected.items():self.status(t,s)
+        self.row("CLEAN").click()
+        expect(self.page.locator("#detail")).to_contain_text("not independently verified")
+        expect(self.page.locator("#selectedBadge")).to_have_text("Evidence attached")
+    def test_03_fenced_import(self):
+        self.load("Notion note\n\n```json\n"+FIXTURE("clean")+"\n```\n")
+        self.status("TASK-01","evidence")
+    def test_04_invalid_import_keeps_last_valid(self):
+        self.load(FIXTURE("mixed"))
+        self.load(FIXTURE("cycle"),valid=False)
+        self.page.locator("#closeImport").click()
+        expect(self.page.locator("#projectName")).to_have_text("Synthetic QA")
+        expect(self.page.locator("#taskList .task-row")).to_have_count(8)
+    def test_05_xss_becomes_text_and_no_request(self):
+        self.load(FIXTURE("xss"))
+        expect(self.page.locator("#selectedTitle")).to_contain_text('<svg onload=')
+        expect(self.page.locator("#projectName")).to_contain_text("<img")
+        self.assertEqual(self.page.locator("#detail img, #detail svg, #selectedTitle svg").count(),0)
+        self.assertIsNone(self.page.evaluate("window.__QA_PWNED"))
+        self.assertEqual(self.external,[])
+    def test_06_log_hash_match_is_not_execution(self):
+        self.load(FIXTURE("clean"))
+        with self.page.expect_file_chooser() as chooser:
+            self.page.locator(".verify-log").click()
+        chooser.value.set_files(FIX/"same.log")
+        expect(self.page.locator(".hash-result")).to_contain_text("Hash matched")
+        expect(self.page.locator(".hash-result")).to_contain_text("not execution proof")
+        self.status("TASK-01","evidence")
+        with self.page.expect_file_chooser() as chooser:
+            self.page.locator(".verify-log").click()
+        chooser.value.set_files(FIX/"different.log")
+        expect(self.page.locator(".hash-result")).to_contain_text("Hash mismatch")
+        self.status("TASK-01","evidence")
+    def test_07_filter_and_search(self):
+        self.load(FIXTURE("mixed"))
+        self.page.locator("#statusFilter").select_option("stale")
+        expect(self.page.locator("#taskList .task-row")).to_have_count(1)
+        self.status("STALE","stale")
+        self.page.locator("#statusFilter").select_option("all")
+        self.page.locator("#search").fill("Heidi")
+        expect(self.page.locator("#taskList .task-row")).to_have_count(1)
+        self.status("SELFREVIEW","review")
+    def test_08_file_import(self):
+        self.open_import()
+        with self.page.expect_file_chooser() as chooser:self.page.locator("#pickBundle").click()
+        chooser.value.set_files(FIX/"clean.json")
+        expect(self.page.locator("#bundleInput")).to_have_value(FIXTURE("clean"))
+        self.page.locator("#doImport").click()
+        self.status("TASK-01","evidence")
+    def test_09_mobile_no_horizontal_overflow(self):
+        self.page.set_viewport_size({"width":390,"height":844})
+        self.load(FIXTURE("mixed"))
+        self.row("CLEAN").click()
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"),391)
+        expect(self.page.locator("#selectedBadge")).to_contain_text("Evidence")
+        self.page.locator("#newImport").click()
+        rect=self.page.locator("#importDialog").bounding_box()
+        self.assertGreaterEqual(rect["x"],0)
+        self.assertLessEqual(rect["x"]+rect["width"],391)
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#importDialog")).not_to_be_visible()
+    def test_10_language_and_prompt(self):
+        self.load(FIXTURE("clean"))
+        self.page.locator("#languageBtn").click()
+        expect(self.page.locator("#selectedBadge")).to_have_text("已附证据")
+        self.page.get_by_role("button",name="生成交接提示词").click()
+        expect(self.page.locator("#promptText")).to_be_visible()
+        self.assertIn("TASK-01",self.page.locator("#promptText").input_value())
+        self.assertIn("不能将自报写成独立实测",self.page.locator("#promptText").input_value())
+        self.page.keyboard.press("Escape");expect(self.page.locator("#promptDialog")).not_to_be_visible()
+if __name__=="__main__":
+    print("UI candidate SHA-256",hashlib.sha256(UI.read_bytes()).hexdigest(),flush=True)
+    unittest.main(verbosity=2)
