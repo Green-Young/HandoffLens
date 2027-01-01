@@ -1,6 +1,8 @@
 // Independent test of actual exported browser payload parsing and assessment core, no DOM claims.
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), crypto=require('node:crypto');
-const HTML=path.resolve(process.env.HANDOFFLENS_UI||path.join(__dirname,'../index.html'));
+const root=path.join(__dirname,'..');
+const fallback=fs.existsSync(path.join(root,'index.html'))?path.join(root,'index.html'):path.join(root,'ui/index.html');
+const HTML=path.resolve(process.env.HANDOFFLENS_UI||fallback);
 const data=fs.readFileSync(HTML,'utf8');
 const script=data.slice(data.indexOf('<script>')+8);
 const marker='window.HandoffLens=Object.freeze({parseBundle,validateBundle,analyze,sha256Hex,MAX_INPUT,MAX_LOG});';

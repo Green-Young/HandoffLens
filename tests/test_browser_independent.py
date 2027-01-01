@@ -2,19 +2,26 @@
 No automatic browser installation or live network. Use HANDOFFLENS_CHROMIUM to point to installed browser.
 """
 import pathlib, json, os, time, hashlib, unittest, sys
-from playwright.sync_api import sync_playwright, expect
+try:
+    from playwright.sync_api import sync_playwright, expect
+except ImportError:
+    sync_playwright=expect=None
 ROOT=pathlib.Path(__file__).parents[1]
-UI=pathlib.Path(os.environ.get("HANDOFFLENS_UI",ROOT/"index.html")).resolve()
+DEFAULT = ROOT/"index.html" if (ROOT/"index.html").is_file() else ROOT/"ui/index.html"
+UI=pathlib.Path(os.environ.get("HANDOFFLENS_UI",DEFAULT)).resolve()
 FIX=pathlib.Path(__file__).parent/"fixtures"
 FIXTURE=(lambda n:(FIX/(n+".json")).read_text(encoding="utf8"))
 class Browser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if sync_playwright is None: raise unittest.SkipTest("Optional Playwright package not installed; browser untested")
         cls.p=sync_playwright().start()
-        kwargs={"headless":True}
+        kwargs={"headless":True,"chromium_sandbox":True}
         if os.getenv("HANDOFFLENS_CHROMIUM"):kwargs["executable_path"]=os.environ["HANDOFFLENS_CHROMIUM"]
         try:cls.browser=cls.p.chromium.launch(**kwargs)
-        except Exception:cls.p.stop();raise
+        except Exception as error:
+            cls.p.stop()
+            raise unittest.SkipTest(f"Optional installed Chromium unavailable; browser untested ({type(error).__name__})") from error
     @classmethod
     def tearDownClass(cls):cls.browser.close();cls.p.stop()
     def setUp(self):
