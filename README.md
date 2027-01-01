@@ -12,7 +12,7 @@ No cloud account. No model API. No uploading your repository. No automated merge
 
 1. Download or clone this repository; open **`index.html`** locally in a modern browser (Edge or Chrome recommended).
 2. Load the fictional demo. Select a failing or stale task and see what must be reviewed.
-3. Import [examples/demo.json](examples/demo.json), or paste the fenced JSON from [examples/DEMO_NOTION.md](examples/DEMO_NOTION.md). Choose [examples/demo-log.txt](examples/demo-log.txt) against the appropriate check to compare its digest. The sample claims are explicitly fictional.
+3. Import [examples/demo.json](examples/demo.json), or paste the fenced JSON from [examples/DEMO_NOTION.md](examples/DEMO_NOTION.md). The imported five-task demo is separate from the built-in sample. Select T-01 / unit and choose [examples/demo-log.txt](examples/demo-log.txt) to compare its digest. Even a match remains a fictional self-report.
 
 ### Run actual synthetic checks
 
@@ -29,13 +29,17 @@ The command creates a temporary synthetic Git repo, performs actual successful a
 - Freeze task IDs, owners, dependencies, required check names and the full current commit.
 - Ask agents to return structured handoff records, for example by pasting a task prompt into the agent or a Notion task.
 - Import a bundle from a file or a single fenced JSON block. Inspect missing checks, failures, older receipts, self-review and unresolved dependencies. Review evidence before accepting work.
-- If you need a local observation, run an explicitly trusted command with the optional CLI in a clean Git checkout. See [CLI.md](CLI.md) for syntax, privacy limits, and verification.
+- If you need a local observation, run an explicitly trusted command with the optional CLI in a clean Git checkout. For multiple distinct checks of the same task and revision, use the CLI's explicit combine command before adding the resulting receipt to the bundle; duplicate current receipts are treated as conflicts. See [CLI.md](CLI.md) for syntax, privacy limits, and verification.
 
 ## What it is not
 
 HandoffLens does not launch models, connect automatically to Notion, authorize agents, prove that claims are truthful, or execute imported commands. A receipt marked `local_runner` may be fabricated or modified, and reviewer names are not authenticated. A matching log hash establishes byte equality against the claimed digest, not execution or code quality. The CLI executes an explicitly supplied command, not a sandbox. Use an isolated trusted checkout, and keep raw logs private.
 
 [Security and privacy](SECURITY.md) · [MIT license](LICENSE)
+
+## Verify locally
+
+With Python 3.10+ and Node.js installed, run `python tests/run_all.py` from the project root. This covers real temporary Git repos, CLI and browser core. Add `--browser` only if Playwright and an existing Chromium-family browser are installed. The default command does not execute browser DOM tests.
 
 ## Contributing
 

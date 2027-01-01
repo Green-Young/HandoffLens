@@ -10,7 +10,7 @@ HandoffLens 是离线优先的交接验收工具，可以读取从 Notion 等任
 
 1. 下载或克隆源码后，在 Edge 或 Chrome 中直接打开 `index.html`。
 2. 加载内置虚构示例，点开失败、过期或缺少验收项的任务。
-3. 导入 [demo.json](examples/demo.json) 或复制 [DEMO_NOTION.md](examples/DEMO_NOTION.md) 内的完整 JSON 代码块。手动选择对应日志，可比对 [示例日志](examples/demo-log.txt) 的 SHA-256。示例记录不是真实执行证据。
+3. 导入 [demo.json](examples/demo.json) 或复制 [DEMO_NOTION.md](examples/DEMO_NOTION.md) 内的完整 JSON 代码块。导入的五任务示例与内置样例不同。点开 T-01 / unit 并手动选择 [示例日志](examples/demo-log.txt) 比对 SHA-256，即使匹配也仍然是虚构自报。
 
 ## 运行真正的合成示例
 
@@ -27,7 +27,11 @@ python examples/live_demo.py --out ./handofflens-demo-results
 - 先确定任务负责人、依赖、必须通过的检查与待审查 Git commit。
 - 将界面的任务交接提示词复制到各个已授权的 Agent 或 Notion。
 - 收集各自的结构化记录并导入，检查失败、过期、重复提交、自审、缺失检查与依赖是否未准备。
-- 如果需要记录真实的一次本地检查，使用 Python CLI 显式执行你信任的命令；命令行说明见 [CLI.md](CLI.md)。
+- 如果需要记录真实的一次本地检查，使用 Python CLI 显式执行你信任的命令；同一任务有多个不同检查时，先用 CLI 的 combine 将同一提交/树/Agent 的不同检查组合成一份记录，再导入；多个当前回执会显示为冲突。命令行说明见 [CLI.md](CLI.md)。
+
+## 本地验收
+
+安装 Python 3.10+ 和 Node.js 后，在项目根目录执行 `python tests/run_all.py`。默认执行真实临时 Git 仓库、CLI 与浏览器核心逻辑测试。若本机已有 Playwright 和 Chromium 系浏览器，可添加 `--browser` 实测 DOM；默认测试不能证明实际浏览器界面已测。
 
 ## 特别注意
 
