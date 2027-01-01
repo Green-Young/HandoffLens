@@ -8,9 +8,9 @@ No cloud account. No model API. No uploading your repository. No automated merge
 
 [中文说明](README.zh-CN.md) · [Receipt format](docs/FORMAT.md) · [CLI guide](CLI.md) · [Product brief](PRODUCT_REQUIREMENTS.md) · [Why this exists](docs/WHY.md)
 
-![HandoffLens in action: task ledger and failed check detail](docs/images/handofflens-review.png)
+![HandoffLens in action: task ledger and failed check detail](docs/images/handofflens-v02-en.png)
 
-*Actual Windows Edge screenshot of the built-in fictional demo; no real client data.*
+*Actual Windows Edge screenshot of the v0.2 fictional demo; no real client data. [Append-preview screenshot](docs/images/handofflens-v02-append-en.png).*
 
 ## Try it in 30 seconds
 
@@ -32,7 +32,9 @@ The command creates a temporary synthetic Git repo, performs actual successful a
 
 - Freeze task IDs, owners, dependencies, required check names and the full current commit.
 - Ask agents to return structured handoff records, for example by pasting a task prompt into the agent or a Notion task.
-- Import a bundle from a file or a single fenced JSON block. Inspect missing checks, failures, older receipts, self-review and unresolved dependencies. Review evidence before accepting work.
+- Import a project bundle, then use **Append receipts** to paste one receipt, an array, or one JSON fence from an agent. Preview additions, exact duplicates, history and conflicts, then apply explicitly. A reused ID with different content rejects the append without modifying the old bundle.
+- Use **Export bundle** to save validated JSON. It contains imported task and receipt fields, so inspect sensitive text before sharing. It never contains locally selected log bytes, newly selected log paths or temporary hash matches. Re-importing clears those matches; compare logs again if needed.
+- Inspect missing checks, failures, older receipts, self-review and unresolved dependencies. Incomplete local-runner metadata cannot unlock dependent tasks; supplied unredacted argv is compared to its declared SHA-256. This is consistency, not attestation.
 - If you need a local observation, run an explicitly trusted command with the optional CLI in a clean Git checkout. For multiple distinct checks of the same task and revision, use the CLI's explicit combine command before adding the resulting receipt to the bundle; duplicate current receipts are treated as conflicts. See [CLI.md](CLI.md) for syntax, privacy limits, and verification.
 
 ## What it is not

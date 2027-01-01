@@ -13,13 +13,14 @@ def main():
     p.add_argument("--browser", action="store_true", help="also require actual browser checks")
     args = p.parse_args()
     env = dict(os.environ, HANDOFFLENS_UI=str(ROOT / "index.html"),
-               HANDOFFLENS_CLI=str(ROOT / "handofflens.py"))
+               HANDOFFLENS_CLI=str(ROOT / "handofflens.py"), HANDOFFLENS_PYTHON=sys.executable)
     steps = [
         ("CLI development tests", [sys.executable, "-m", "unittest", "-v", "test_handofflens.py"], ROOT),
         ("Independent CLI tests", [sys.executable, "tests/test_cli_independent.py"], ROOT),
     ]
     if shutil.which("node"):
         steps += [("Browser core (Node, non-DOM)", ["node","tests/test_ui_core_independent.cjs"], ROOT),
+                  ("Independent evidence contract and Python hash parity", ["node","tests/test_security_v02.cjs"], ROOT),
                   ("Actual CLI to browser core integration", [sys.executable,"tests/test_integration.py"], ROOT)]
     else:
         print("Node not found: core and integrated tests NOT RUN", flush=True)

@@ -6,9 +6,9 @@ HandoffLens 是离线优先的交接验收工具，可以读取从 Notion 等任
 
 [English README](README.md) · [数据格式](docs/FORMAT.md) · [命令行教程](CLI.md) · [产品需求](PRODUCT_REQUIREMENTS.md) · [隐私与安全](SECURITY.md)
 
-![HandoffLens 任务清单与失败检查](docs/images/handofflens-review-zh.png)
+![HandoffLens 任务清单与失败检查](docs/images/handofflens-v02-zh.png)
 
-*最终版在 Windows Edge 实际运行的虚构示例截图，没有真实客户数据。*
+*v0.2 在 Windows Edge 实际运行的虚构示例截图，没有真实客户数据。[追加预览截图](docs/images/handofflens-v02-append-zh.png)。*
 
 ## 30 秒体验
 
@@ -30,7 +30,9 @@ python examples/live_demo.py --out ./handofflens-demo-results
 
 - 先确定任务负责人、依赖、必须通过的检查与待审查 Git commit。
 - 将界面的任务交接提示词复制到各个已授权的 Agent 或 Notion。
-- 收集各自的结构化记录并导入，检查失败、过期、重复提交、自审、缺失检查与依赖是否未准备。
+- 导入项目交接包后，用「追加回执」粘贴 Agent 单条回执、数组或唯一 JSON 代码块。预览新增、相同重复项、历史版本及当前冲突，再确认追加。同 ID 内容不同会被拒绝，原状态不变。
+- 使用「导出交接包」保存已校验 JSON。文件含原始任务与回执字段，分享前请排查敏感文本；不包含所选日志字节、新选择的本地日志路径或临时匹配状态。重新导入需重新核对日志。
+- 检查失败、过期、重复提交、自审、缺失检查与依赖。不完整的本地运行记录不能解除下游依赖阻塞；明确提供的原始 argv 会与声明的 SHA-256 比较。这不证明 Agent 身份或实际执行。
 - 如果需要记录真实的一次本地检查，使用 Python CLI 显式执行你信任的命令；同一任务有多个不同检查时，先用 CLI 的 combine 将同一提交/树/Agent 的不同检查组合成一份记录，再导入；多个当前回执会显示为冲突。命令行说明见 [CLI.md](CLI.md)。
 
 ## 本地验收

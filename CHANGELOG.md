@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta candidate
+
+- Append single, batched or fenced agent receipts with a preview. Identical duplicates are idempotent; conflicting reused IDs reject atomically; preserve history and distinct current conflicts.
+- Export validated portable JSON with an explicit privacy reminder. Temporary local log match state is never saved.
+- Strengthen local-runner consistency checks and block incomplete or contradictory evidence, including raw argv SHA-256 and numeric bounds. This is not attestation.
+
 ## 0.1.0-beta candidate
 
 - Offline bilingual handoff viewer, task dependencies, commit/tree consistency and explicit claim states.
