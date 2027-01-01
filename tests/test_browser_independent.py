@@ -133,6 +133,11 @@ class Browser(unittest.TestCase):
         expect(self.page.locator("#promptText")).to_be_visible()
         self.assertIn("TASK-01",self.page.locator("#promptText").input_value())
         self.assertIn("不能将自报写成独立实测",self.page.locator("#promptText").input_value())
+        prompt=self.page.locator("#promptText").input_value()
+        self.assertIn("schema_version",prompt)
+        self.assertIn("self_reported",prompt)
+        self.assertIn("checks",prompt)
+        self.assertIn("local_runner",prompt)
         self.page.keyboard.press("Escape");expect(self.page.locator("#promptDialog")).not_to_be_visible()
 if __name__=="__main__":
     print("UI candidate SHA-256",hashlib.sha256(UI.read_bytes()).hexdigest(),flush=True)
